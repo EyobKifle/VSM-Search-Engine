@@ -1,0 +1,1 @@
+Knowledge graphs represent entities and their relationships to answer questions directly from structured data.

@@ -1,0 +1,1 @@
+Faceted navigation lets users filter search results by attributes such as date, category, or price.

@@ -1,0 +1,1 @@
+Paraphrase detection identifies pairs of sentences that express the same meaning using different words.

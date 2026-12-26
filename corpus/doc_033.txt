@@ -1,0 +1,1 @@
+Synonym expansion maps terms to their synonyms using resources like WordNet to broaden query matching.

@@ -1,0 +1,1 @@
+Document-at-a-time processing computes complete scores for each document by visiting all its query terms together.

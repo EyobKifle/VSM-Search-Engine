@@ -1,0 +1,1 @@
+Query expansion adds related terms or synonyms to the original query to improve recall.

@@ -1,0 +1,1 @@
+Core web vitals measure loading performance, interactivity, and visual stability of web pages.

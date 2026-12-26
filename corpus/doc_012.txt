@@ -1,0 +1,1 @@
+Term frequency counts how many times a term appears within a single document.

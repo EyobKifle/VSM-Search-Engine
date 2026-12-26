@@ -1,0 +1,1 @@
+Duplicate detection identifies near-identical documents using shingling and locality-sensitive hashing.

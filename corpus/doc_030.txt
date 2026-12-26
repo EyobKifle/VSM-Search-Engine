@@ -1,0 +1,1 @@
+Named entity recognition identifies people, organizations, and locations in text to improve search relevance.

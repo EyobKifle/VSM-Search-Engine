@@ -1,0 +1,1 @@
+Conjunctive query processing intersects posting lists of all query terms to find documents containing every term.

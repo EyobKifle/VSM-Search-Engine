@@ -1,0 +1,1 @@
+Transliteration converts text from one script to another to support searching across writing systems.

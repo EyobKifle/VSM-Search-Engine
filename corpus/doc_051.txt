@@ -1,0 +1,1 @@
+Machine translation can translate queries and documents to a common language for cross-lingual search.

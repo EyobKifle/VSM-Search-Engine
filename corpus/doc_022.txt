@@ -1,0 +1,1 @@
+Probabilistic retrieval models rank documents by estimating the probability of relevance given the query.

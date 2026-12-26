@@ -1,0 +1,1 @@
+Text similarity measures how closely two documents or passages relate to each other semantically.

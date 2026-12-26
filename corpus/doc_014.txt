@@ -1,0 +1,1 @@
+Relevance feedback allows users to mark retrieved documents as relevant to refine subsequent searches.

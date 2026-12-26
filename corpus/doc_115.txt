@@ -1,0 +1,1 @@
+Dense retrieval encodes queries and documents into vectors and searches using approximate nearest neighbors.

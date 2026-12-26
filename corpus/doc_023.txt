@@ -1,0 +1,1 @@
+Language modeling approaches estimate the probability of generating the query from each document's language model.

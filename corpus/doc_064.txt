@@ -1,0 +1,1 @@
+Disjunctive query processing unions posting lists to find documents containing at least one query term.

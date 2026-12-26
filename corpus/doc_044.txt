@@ -1,0 +1,1 @@
+Classification assigns predefined categories to documents based on their content using supervised learning.

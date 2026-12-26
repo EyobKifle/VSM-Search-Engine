@@ -1,0 +1,1 @@
+Authority ranking combines content relevance with link-based authority scores such as PageRank and HITS.

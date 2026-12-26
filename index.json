@@ -1,0 +1,2329 @@
+{
+  "inform": {
+    "doc_001.txt": 1,
+    "doc_015.txt": 1,
+    "doc_047.txt": 1,
+    "doc_050.txt": 1,
+    "doc_095.txt": 1,
+    "doc_100.txt": 1
+  },
+  "retriev": {
+    "doc_001.txt": 1,
+    "doc_002.txt": 1,
+    "doc_008.txt": 1,
+    "doc_014.txt": 1,
+    "doc_015.txt": 1,
+    "doc_016.txt": 1,
+    "doc_017.txt": 1,
+    "doc_022.txt": 1,
+    "doc_037.txt": 1,
+    "doc_050.txt": 2,
+    "doc_061.txt": 1,
+    "doc_065.txt": 1,
+    "doc_115.txt": 1,
+    "doc_116.txt": 1,
+    "doc_117.txt": 2,
+    "doc_118.txt": 1
+  },
+  "process": {
+    "doc_001.txt": 1,
+    "doc_029.txt": 1,
+    "doc_063.txt": 1,
+    "doc_064.txt": 1,
+    "doc_065.txt": 1,
+    "doc_066.txt": 1,
+    "doc_067.txt": 1
+  },
+  "obtain": {
+    "doc_001.txt": 1
+  },
+  "relev": {
+    "doc_001.txt": 1,
+    "doc_002.txt": 1,
+    "doc_014.txt": 2,
+    "doc_015.txt": 1,
+    "doc_016.txt": 1,
+    "doc_022.txt": 1,
+    "doc_030.txt": 1,
+    "doc_076.txt": 1,
+    "doc_077.txt": 1,
+    "doc_119.txt": 1,
+    "doc_120.txt": 1
+  },
+  "document": {
+    "doc_001.txt": 1,
+    "doc_002.txt": 1,
+    "doc_003.txt": 1,
+    "doc_004.txt": 1,
+    "doc_005.txt": 1,
+    "doc_007.txt": 1,
+    "doc_008.txt": 1,
+    "doc_011.txt": 2,
+    "doc_012.txt": 1,
+    "doc_013.txt": 2,
+    "doc_014.txt": 1,
+    "doc_015.txt": 1,
+    "doc_016.txt": 1,
+    "doc_018.txt": 1,
+    "doc_021.txt": 1,
+    "doc_022.txt": 1,
+    "doc_023.txt": 1,
+    "doc_024.txt": 1,
+    "doc_037.txt": 1,
+    "doc_038.txt": 1,
+    "doc_039.txt": 1,
+    "doc_041.txt": 1,
+    "doc_042.txt": 1,
+    "doc_043.txt": 1,
+    "doc_044.txt": 1,
+    "doc_045.txt": 1,
+    "doc_046.txt": 1,
+    "doc_047.txt": 1,
+    "doc_048.txt": 1,
+    "doc_050.txt": 1,
+    "doc_051.txt": 1,
+    "doc_062.txt": 1,
+    "doc_063.txt": 1,
+    "doc_064.txt": 1,
+    "doc_066.txt": 1,
+    "doc_067.txt": 2,
+    "doc_069.txt": 1,
+    "doc_073.txt": 1,
+    "doc_074.txt": 1,
+    "doc_075.txt": 1,
+    "doc_080.txt": 1,
+    "doc_098.txt": 1,
+    "doc_105.txt": 1,
+    "doc_106.txt": 2,
+    "doc_110.txt": 1,
+    "doc_112.txt": 1,
+    "doc_115.txt": 1,
+    "doc_119.txt": 1
+  },
+  "larg": {
+    "doc_001.txt": 1,
+    "doc_061.txt": 1,
+    "doc_068.txt": 1
+  },
+  "collect": {
+    "doc_001.txt": 1,
+    "doc_011.txt": 1,
+    "doc_013.txt": 1,
+    "doc_046.txt": 1,
+    "doc_068.txt": 1
+  },
+  "respons": {
+    "doc_001.txt": 1,
+    "doc_075.txt": 1
+  },
+  "user": {
+    "doc_001.txt": 1,
+    "doc_014.txt": 1,
+    "doc_015.txt": 1,
+    "doc_029.txt": 1,
+    "doc_039.txt": 1,
+    "doc_040.txt": 1,
+    "doc_041.txt": 1,
+    "doc_048.txt": 1,
+    "doc_071.txt": 1,
+    "doc_072.txt": 1,
+    "doc_073.txt": 1,
+    "doc_087.txt": 1,
+    "doc_092.txt": 1,
+    "doc_094.txt": 1
+  },
+  "queri": {
+    "doc_001.txt": 1,
+    "doc_003.txt": 1,
+    "doc_005.txt": 1,
+    "doc_008.txt": 1,
+    "doc_020.txt": 2,
+    "doc_022.txt": 1,
+    "doc_023.txt": 1,
+    "doc_029.txt": 1,
+    "doc_033.txt": 1,
+    "doc_038.txt": 1,
+    "doc_039.txt": 1,
+    "doc_050.txt": 1,
+    "doc_051.txt": 1,
+    "doc_058.txt": 1,
+    "doc_063.txt": 2,
+    "doc_064.txt": 2,
+    "doc_065.txt": 1,
+    "doc_066.txt": 1,
+    "doc_067.txt": 1,
+    "doc_070.txt": 1,
+    "doc_074.txt": 1,
+    "doc_075.txt": 1,
+    "doc_115.txt": 1,
+    "doc_119.txt": 1
+  },
+  "search": {
+    "doc_002.txt": 1,
+    "doc_005.txt": 1,
+    "doc_014.txt": 1,
+    "doc_028.txt": 2,
+    "doc_029.txt": 1,
+    "doc_030.txt": 1,
+    "doc_036.txt": 1,
+    "doc_037.txt": 1,
+    "doc_038.txt": 1,
+    "doc_039.txt": 1,
+    "doc_040.txt": 1,
+    "doc_041.txt": 1,
+    "doc_051.txt": 1,
+    "doc_052.txt": 1,
+    "doc_056.txt": 1,
+    "doc_059.txt": 1,
+    "doc_060.txt": 1,
+    "doc_062.txt": 1,
+    "doc_070.txt": 1,
+    "doc_071.txt": 1,
+    "doc_072.txt": 2,
+    "doc_073.txt": 1,
+    "doc_074.txt": 1,
+    "doc_078.txt": 1,
+    "doc_082.txt": 1,
+    "doc_084.txt": 2,
+    "doc_087.txt": 1,
+    "doc_089.txt": 1,
+    "doc_092.txt": 1,
+    "doc_095.txt": 1,
+    "doc_114.txt": 1,
+    "doc_115.txt": 1
+  },
+  "engin": {
+    "doc_002.txt": 1,
+    "doc_028.txt": 1,
+    "doc_029.txt": 1,
+    "doc_082.txt": 1,
+    "doc_084.txt": 1,
+    "doc_087.txt": 1,
+    "doc_092.txt": 1
+  },
+  "use": {
+    "doc_002.txt": 1,
+    "doc_017.txt": 1,
+    "doc_021.txt": 1,
+    "doc_033.txt": 1,
+    "doc_035.txt": 1,
+    "doc_044.txt": 1,
+    "doc_046.txt": 1,
+    "doc_055.txt": 1,
+    "doc_056.txt": 1,
+    "doc_073.txt": 1,
+    "doc_080.txt": 1,
+    "doc_104.txt": 1,
+    "doc_113.txt": 1,
+    "doc_115.txt": 1,
+    "doc_116.txt": 1
+  },
+  "index": {
+    "doc_002.txt": 1,
+    "doc_006.txt": 1,
+    "doc_007.txt": 1,
+    "doc_018.txt": 1,
+    "doc_019.txt": 1,
+    "doc_021.txt": 1,
+    "doc_026.txt": 1,
+    "doc_036.txt": 1,
+    "doc_057.txt": 1,
+    "doc_058.txt": 1,
+    "doc_059.txt": 1,
+    "doc_082.txt": 1,
+    "doc_086.txt": 2,
+    "doc_116.txt": 1
+  },
+  "map": {
+    "doc_002.txt": 1,
+    "doc_007.txt": 1,
+    "doc_033.txt": 1,
+    "doc_057.txt": 1
+  },
+  "term": {
+    "doc_002.txt": 1,
+    "doc_003.txt": 1,
+    "doc_004.txt": 2,
+    "doc_007.txt": 2,
+    "doc_008.txt": 1,
+    "doc_011.txt": 1,
+    "doc_012.txt": 2,
+    "doc_013.txt": 1,
+    "doc_018.txt": 2,
+    "doc_020.txt": 1,
+    "doc_021.txt": 1,
+    "doc_024.txt": 1,
+    "doc_033.txt": 1,
+    "doc_037.txt": 1,
+    "doc_038.txt": 1,
+    "doc_043.txt": 1,
+    "doc_054.txt": 1,
+    "doc_057.txt": 1,
+    "doc_059.txt": 1,
+    "doc_060.txt": 1,
+    "doc_063.txt": 2,
+    "doc_064.txt": 1,
+    "doc_065.txt": 1,
+    "doc_066.txt": 2,
+    "doc_067.txt": 1,
+    "doc_109.txt": 1,
+    "doc_110.txt": 1,
+    "doc_116.txt": 1
+  },
+  "enabl": {
+    "doc_002.txt": 1,
+    "doc_084.txt": 1
+  },
+  "fast": {
+    "doc_002.txt": 1,
+    "doc_058.txt": 1,
+    "doc_118.txt": 1
+  },
+  "result": {
+    "doc_002.txt": 1,
+    "doc_005.txt": 1,
+    "doc_028.txt": 1,
+    "doc_040.txt": 1,
+    "doc_041.txt": 1,
+    "doc_068.txt": 1,
+    "doc_069.txt": 1,
+    "doc_070.txt": 1,
+    "doc_071.txt": 2,
+    "doc_072.txt": 1,
+    "doc_074.txt": 1,
+    "doc_084.txt": 1,
+    "doc_095.txt": 1,
+    "doc_118.txt": 1,
+    "doc_120.txt": 1
+  },
+  "vector": {
+    "doc_003.txt": 2,
+    "doc_005.txt": 1,
+    "doc_043.txt": 1,
+    "doc_109.txt": 1,
+    "doc_111.txt": 1,
+    "doc_112.txt": 1,
+    "doc_115.txt": 1
+  },
+  "space": {
+    "doc_003.txt": 2,
+    "doc_043.txt": 1
+  },
+  "model": {
+    "doc_003.txt": 1,
+    "doc_022.txt": 1,
+    "doc_023.txt": 2,
+    "doc_046.txt": 1,
+    "doc_113.txt": 1,
+    "doc_114.txt": 1,
+    "doc_118.txt": 1,
+    "doc_119.txt": 1
+  },
+  "repres": {
+    "doc_003.txt": 1,
+    "doc_096.txt": 1,
+    "doc_111.txt": 1,
+    "doc_112.txt": 1
+  },
+  "multidimension": {
+    "doc_003.txt": 1
+  },
+  "tf": {
+    "doc_004.txt": 1,
+    "doc_024.txt": 1,
+    "doc_116.txt": 1
+  },
+  "idf": {
+    "doc_004.txt": 1,
+    "doc_024.txt": 1,
+    "doc_116.txt": 1
+  },
+  "weight": {
+    "doc_004.txt": 1,
+    "doc_013.txt": 1,
+    "doc_116.txt": 1
+  },
+  "measur": {
+    "doc_004.txt": 1,
+    "doc_005.txt": 1,
+    "doc_015.txt": 1,
+    "doc_016.txt": 1,
+    "doc_088.txt": 1,
+    "doc_105.txt": 1,
+    "doc_120.txt": 1
+  },
+  "import": {
+    "doc_004.txt": 1,
+    "doc_025.txt": 1,
+    "doc_083.txt": 1
+  },
+  "combin": {
+    "doc_004.txt": 1,
+    "doc_076.txt": 1,
+    "doc_117.txt": 1
+  },
+  "frequenc": {
+    "doc_004.txt": 2,
+    "doc_007.txt": 1,
+    "doc_010.txt": 1,
+    "doc_011.txt": 1,
+    "doc_012.txt": 1,
+    "doc_013.txt": 1,
+    "doc_018.txt": 1,
+    "doc_019.txt": 1,
+    "doc_024.txt": 1
+  },
+  "invers": {
+    "doc_004.txt": 1,
+    "doc_013.txt": 1
+  },
+  "cosin": {
+    "doc_005.txt": 1
+  },
+  "similar": {
+    "doc_005.txt": 1,
+    "doc_041.txt": 1,
+    "doc_043.txt": 1,
+    "doc_105.txt": 1,
+    "doc_107.txt": 1,
+    "doc_111.txt": 1
+  },
+  "angl": {
+    "doc_005.txt": 1
+  },
+  "between": {
+    "doc_005.txt": 1,
+    "doc_021.txt": 1,
+    "doc_094.txt": 1,
+    "doc_098.txt": 1
+  },
+  "rank": {
+    "doc_005.txt": 1,
+    "doc_022.txt": 1,
+    "doc_024.txt": 1,
+    "doc_028.txt": 1,
+    "doc_048.txt": 1,
+    "doc_073.txt": 1,
+    "doc_076.txt": 1,
+    "doc_078.txt": 1,
+    "doc_086.txt": 1,
+    "doc_087.txt": 1,
+    "doc_094.txt": 1,
+    "doc_118.txt": 1,
+    "doc_120.txt": 1
+  },
+  "preprocess": {
+    "doc_006.txt": 1
+  },
+  "includ": {
+    "doc_006.txt": 1
+  },
+  "token": {
+    "doc_006.txt": 1,
+    "doc_036.txt": 1,
+    "doc_055.txt": 1
+  },
+  "stopword": {
+    "doc_006.txt": 1,
+    "doc_010.txt": 1
+  },
+  "remov": {
+    "doc_006.txt": 1,
+    "doc_010.txt": 1,
+    "doc_034.txt": 1
+  },
+  "stem": {
+    "doc_006.txt": 1,
+    "doc_009.txt": 1,
+    "doc_034.txt": 1
+  },
+  "normal": {
+    "doc_006.txt": 1,
+    "doc_024.txt": 1,
+    "doc_053.txt": 1
+  },
+  "text": {
+    "doc_006.txt": 1,
+    "doc_030.txt": 1,
+    "doc_052.txt": 1,
+    "doc_053.txt": 1,
+    "doc_055.txt": 1,
+    "doc_056.txt": 1,
+    "doc_097.txt": 1,
+    "doc_099.txt": 1,
+    "doc_100.txt": 1,
+    "doc_101.txt": 1,
+    "doc_102.txt": 1,
+    "doc_103.txt": 1,
+    "doc_105.txt": 1,
+    "doc_113.txt": 1
+  },
+  "befor": {
+    "doc_006.txt": 1,
+    "doc_066.txt": 1
+  },
+  "invert": {
+    "doc_007.txt": 1,
+    "doc_018.txt": 1,
+    "doc_057.txt": 1,
+    "doc_060.txt": 1,
+    "doc_116.txt": 1
+  },
+  "list": {
+    "doc_007.txt": 1,
+    "doc_018.txt": 1,
+    "doc_019.txt": 1,
+    "doc_048.txt": 1,
+    "doc_060.txt": 1,
+    "doc_061.txt": 1,
+    "doc_062.txt": 1,
+    "doc_063.txt": 1,
+    "doc_064.txt": 1,
+    "doc_083.txt": 1,
+    "doc_084.txt": 1
+  },
+  "contain": {
+    "doc_007.txt": 1,
+    "doc_011.txt": 1,
+    "doc_037.txt": 1,
+    "doc_063.txt": 1,
+    "doc_064.txt": 1
+  },
+  "along": {
+    "doc_007.txt": 1
+  },
+  "boolean": {
+    "doc_008.txt": 1
+  },
+  "match": {
+    "doc_008.txt": 1,
+    "doc_029.txt": 1,
+    "doc_033.txt": 1,
+    "doc_054.txt": 1,
+    "doc_056.txt": 1,
+    "doc_059.txt": 1,
+    "doc_062.txt": 1,
+    "doc_117.txt": 1
+  },
+  "base": {
+    "doc_008.txt": 1,
+    "doc_025.txt": 1,
+    "doc_035.txt": 1,
+    "doc_043.txt": 1,
+    "doc_044.txt": 1,
+    "doc_072.txt": 1,
+    "doc_076.txt": 1,
+    "doc_097.txt": 1,
+    "doc_108.txt": 2,
+    "doc_110.txt": 1
+  },
+  "logic": {
+    "doc_008.txt": 1,
+    "doc_103.txt": 1
+  },
+  "oper": {
+    "doc_008.txt": 1
+  },
+  "or": {
+    "doc_008.txt": 1,
+    "doc_020.txt": 1,
+    "doc_031.txt": 1,
+    "doc_039.txt": 1,
+    "doc_040.txt": 1,
+    "doc_045.txt": 1,
+    "doc_075.txt": 1,
+    "doc_082.txt": 1,
+    "doc_097.txt": 1,
+    "doc_105.txt": 1
+  },
+  "appli": {
+    "doc_008.txt": 1,
+    "doc_118.txt": 1
+  },
+  "conflat": {
+    "doc_009.txt": 1,
+    "doc_034.txt": 1
+  },
+  "word": {
+    "doc_009.txt": 1,
+    "doc_010.txt": 1,
+    "doc_031.txt": 1,
+    "doc_032.txt": 2,
+    "doc_034.txt": 1,
+    "doc_035.txt": 1,
+    "doc_055.txt": 1,
+    "doc_104.txt": 1,
+    "doc_111.txt": 2,
+    "doc_112.txt": 1
+  },
+  "variant": {
+    "doc_009.txt": 1
+  },
+  "run": {
+    "doc_009.txt": 2
+  },
+  "ran": {
+    "doc_009.txt": 1
+  },
+  "common": {
+    "doc_009.txt": 1,
+    "doc_051.txt": 1
+  },
+  "root": {
+    "doc_009.txt": 1,
+    "doc_034.txt": 1
+  },
+  "form": {
+    "doc_009.txt": 1,
+    "doc_035.txt": 1,
+    "doc_102.txt": 1
+  },
+  "high": {
+    "doc_010.txt": 1,
+    "doc_108.txt": 1,
+    "doc_109.txt": 1
+  },
+  "like": {
+    "doc_010.txt": 1,
+    "doc_033.txt": 1
+  },
+  "carri": {
+    "doc_010.txt": 1
+  },
+  "littl": {
+    "doc_010.txt": 1
+  },
+  "semant": {
+    "doc_010.txt": 1,
+    "doc_021.txt": 1,
+    "doc_098.txt": 1,
+    "doc_105.txt": 1,
+    "doc_111.txt": 1,
+    "doc_117.txt": 1
+  },
+  "valu": {
+    "doc_010.txt": 1,
+    "doc_021.txt": 1
+  },
+  "count": {
+    "doc_011.txt": 1,
+    "doc_012.txt": 1
+  },
+  "mani": {
+    "doc_011.txt": 1,
+    "doc_012.txt": 1,
+    "doc_013.txt": 1,
+    "doc_077.txt": 2
+  },
+  "given": {
+    "doc_011.txt": 1,
+    "doc_022.txt": 1,
+    "doc_032.txt": 1
+  },
+  "time": {
+    "doc_012.txt": 1,
+    "doc_059.txt": 1,
+    "doc_066.txt": 1,
+    "doc_067.txt": 1,
+    "doc_075.txt": 1,
+    "doc_100.txt": 1
+  },
+  "appear": {
+    "doc_012.txt": 1,
+    "doc_013.txt": 1,
+    "doc_085.txt": 1
+  },
+  "within": {
+    "doc_012.txt": 1,
+    "doc_038.txt": 1
+  },
+  "singl": {
+    "doc_012.txt": 1
+  },
+  "reduc": {
+    "doc_013.txt": 1,
+    "doc_019.txt": 1,
+    "doc_035.txt": 1,
+    "doc_061.txt": 1,
+    "doc_093.txt": 1
+  },
+  "across": {
+    "doc_013.txt": 1,
+    "doc_052.txt": 1,
+    "doc_066.txt": 1,
+    "doc_093.txt": 1
+  },
+  "feedback": {
+    "doc_014.txt": 1
+  },
+  "allow": {
+    "doc_014.txt": 1,
+    "doc_027.txt": 1,
+    "doc_039.txt": 1,
+    "doc_062.txt": 1
+  },
+  "mark": {
+    "doc_014.txt": 1
+  },
+  "refin": {
+    "doc_014.txt": 1
+  },
+  "subsequ": {
+    "doc_014.txt": 1
+  },
+  "precis": {
+    "doc_015.txt": 1,
+    "doc_017.txt": 1
+  },
+  "fraction": {
+    "doc_015.txt": 1,
+    "doc_016.txt": 1
+  },
+  "s": {
+    "doc_015.txt": 1,
+    "doc_023.txt": 1
+  },
+  "need": {
+    "doc_015.txt": 1,
+    "doc_074.txt": 1
+  },
+  "recal": {
+    "doc_016.txt": 1,
+    "doc_017.txt": 1,
+    "doc_020.txt": 1
+  },
+  "success": {
+    "doc_016.txt": 1
+  },
+  "system": {
+    "doc_016.txt": 1,
+    "doc_048.txt": 1,
+    "doc_049.txt": 1,
+    "doc_052.txt": 1
+  },
+  "f1": {
+    "doc_017.txt": 1
+  },
+  "score": {
+    "doc_017.txt": 1,
+    "doc_025.txt": 1,
+    "doc_066.txt": 1,
+    "doc_067.txt": 1,
+    "doc_068.txt": 1,
+    "doc_069.txt": 1,
+    "doc_075.txt": 1,
+    "doc_076.txt": 1,
+    "doc_119.txt": 1
+  },
+  "harmon": {
+    "doc_017.txt": 1
+  },
+  "mean": {
+    "doc_017.txt": 1,
+    "doc_032.txt": 1,
+    "doc_043.txt": 1,
+    "doc_104.txt": 1
+  },
+  "evalu": {
+    "doc_017.txt": 1,
+    "doc_049.txt": 1,
+    "doc_120.txt": 1
+  },
+  "effect": {
+    "doc_017.txt": 1
+  },
+  "post": {
+    "doc_018.txt": 1,
+    "doc_019.txt": 1,
+    "doc_060.txt": 1,
+    "doc_061.txt": 2,
+    "doc_062.txt": 1,
+    "doc_063.txt": 1,
+    "doc_064.txt": 1
+  },
+  "store": {
+    "doc_018.txt": 1,
+    "doc_060.txt": 1,
+    "doc_070.txt": 1
+  },
+  "identifi": {
+    "doc_018.txt": 1,
+    "doc_030.txt": 1,
+    "doc_057.txt": 1,
+    "doc_077.txt": 1,
+    "doc_079.txt": 1,
+    "doc_080.txt": 1,
+    "doc_098.txt": 1,
+    "doc_099.txt": 1,
+    "doc_101.txt": 1,
+    "doc_104.txt": 1
+  },
+  "specif": {
+    "doc_018.txt": 1,
+    "doc_039.txt": 1,
+    "doc_091.txt": 1
+  },
+  "compress": {
+    "doc_019.txt": 1
+  },
+  "storag": {
+    "doc_019.txt": 1,
+    "doc_057.txt": 1
+  },
+  "requir": {
+    "doc_019.txt": 1,
+    "doc_069.txt": 1,
+    "doc_106.txt": 1
+  },
+  "encod": {
+    "doc_019.txt": 1,
+    "doc_113.txt": 1,
+    "doc_115.txt": 1,
+    "doc_119.txt": 3
+  },
+  "gap": {
+    "doc_019.txt": 1
+  },
+  "effici": {
+    "doc_019.txt": 1,
+    "doc_057.txt": 1,
+    "doc_068.txt": 1,
+    "doc_083.txt": 1
+  },
+  "expans": {
+    "doc_020.txt": 1,
+    "doc_033.txt": 1
+  },
+  "add": {
+    "doc_020.txt": 1
+  },
+  "relat": {
+    "doc_020.txt": 1,
+    "doc_098.txt": 1,
+    "doc_105.txt": 1
+  },
+  "synonym": {
+    "doc_020.txt": 1,
+    "doc_033.txt": 2
+  },
+  "origin": {
+    "doc_020.txt": 1
+  },
+  "improv": {
+    "doc_020.txt": 1,
+    "doc_024.txt": 1,
+    "doc_028.txt": 1,
+    "doc_030.txt": 1,
+    "doc_068.txt": 1,
+    "doc_071.txt": 1
+  },
+  "latent": {
+    "doc_021.txt": 1,
+    "doc_046.txt": 2
+  },
+  "singular": {
+    "doc_021.txt": 1
+  },
+  "decomposit": {
+    "doc_021.txt": 1
+  },
+  "uncov": {
+    "doc_021.txt": 1
+  },
+  "hidden": {
+    "doc_021.txt": 1
+  },
+  "relationship": {
+    "doc_021.txt": 1,
+    "doc_096.txt": 1,
+    "doc_098.txt": 1
+  },
+  "probabilist": {
+    "doc_022.txt": 1
+  },
+  "estim": {
+    "doc_022.txt": 1,
+    "doc_023.txt": 1
+  },
+  "probabl": {
+    "doc_022.txt": 1,
+    "doc_023.txt": 1
+  },
+  "languag": {
+    "doc_023.txt": 2,
+    "doc_029.txt": 1,
+    "doc_050.txt": 2,
+    "doc_051.txt": 1,
+    "doc_090.txt": 1,
+    "doc_091.txt": 1,
+    "doc_092.txt": 1,
+    "doc_100.txt": 1,
+    "doc_103.txt": 1
+  },
+  "approach": {
+    "doc_023.txt": 1
+  },
+  "gener": {
+    "doc_023.txt": 1
+  },
+  "okapi": {
+    "doc_024.txt": 1
+  },
+  "bm25": {
+    "doc_024.txt": 1,
+    "doc_116.txt": 1
+  },
+  "function": {
+    "doc_024.txt": 1
+  },
+  "satur": {
+    "doc_024.txt": 1
+  },
+  "length": {
+    "doc_024.txt": 1,
+    "doc_112.txt": 1
+  },
+  "pagerank": {
+    "doc_025.txt": 1,
+    "doc_076.txt": 1
+  },
+  "assign": {
+    "doc_025.txt": 1,
+    "doc_044.txt": 1
+  },
+  "web": {
+    "doc_025.txt": 2,
+    "doc_026.txt": 2,
+    "doc_078.txt": 1,
+    "doc_085.txt": 1,
+    "doc_088.txt": 2,
+    "doc_089.txt": 1
+  },
+  "page": {
+    "doc_025.txt": 1,
+    "doc_026.txt": 1,
+    "doc_027.txt": 1,
+    "doc_077.txt": 3,
+    "doc_078.txt": 1,
+    "doc_081.txt": 1,
+    "doc_082.txt": 1,
+    "doc_083.txt": 1,
+    "doc_085.txt": 1,
+    "doc_086.txt": 1,
+    "doc_087.txt": 1,
+    "doc_088.txt": 1,
+    "doc_092.txt": 1
+  },
+  "link": {
+    "doc_025.txt": 1,
+    "doc_076.txt": 1,
+    "doc_077.txt": 2,
+    "doc_079.txt": 1,
+    "doc_082.txt": 1,
+    "doc_097.txt": 1
+  },
+  "structur": {
+    "doc_025.txt": 1,
+    "doc_028.txt": 1,
+    "doc_058.txt": 1,
+    "doc_084.txt": 1,
+    "doc_095.txt": 1,
+    "doc_096.txt": 1
+  },
+  "graph": {
+    "doc_025.txt": 1,
+    "doc_085.txt": 1,
+    "doc_096.txt": 1
+  },
+  "crawl": {
+    "doc_026.txt": 1
+  },
+  "discov": {
+    "doc_026.txt": 1,
+    "doc_046.txt": 1,
+    "doc_083.txt": 1
+  },
+  "download": {
+    "doc_026.txt": 1
+  },
+  "build": {
+    "doc_026.txt": 1,
+    "doc_042.txt": 1,
+    "doc_107.txt": 1
+  },
+  "searchabl": {
+    "doc_026.txt": 1
+  },
+  "internet": {
+    "doc_026.txt": 1
+  },
+  "robot": {
+    "doc_027.txt": 1,
+    "doc_082.txt": 1
+  },
+  "exclus": {
+    "doc_027.txt": 1
+  },
+  "protocol": {
+    "doc_027.txt": 1
+  },
+  "let": {
+    "doc_027.txt": 1,
+    "doc_040.txt": 1
+  },
+  "websit": {
+    "doc_027.txt": 1,
+    "doc_083.txt": 1,
+    "doc_090.txt": 1,
+    "doc_093.txt": 1,
+    "doc_094.txt": 1
+  },
+  "owner": {
+    "doc_027.txt": 1
+  },
+  "specifi": {
+    "doc_027.txt": 1,
+    "doc_037.txt": 1,
+    "doc_038.txt": 1,
+    "doc_073.txt": 1
+  },
+  "crawler": {
+    "doc_027.txt": 1,
+    "doc_083.txt": 1
+  },
+  "visit": {
+    "doc_027.txt": 1,
+    "doc_067.txt": 1
+  },
+  "optim": {
+    "doc_028.txt": 1,
+    "doc_060.txt": 1,
+    "doc_065.txt": 1
+  },
+  "involv": {
+    "doc_028.txt": 1
+  },
+  "content": {
+    "doc_028.txt": 1,
+    "doc_044.txt": 1,
+    "doc_076.txt": 1,
+    "doc_078.txt": 1,
+    "doc_081.txt": 1,
+    "doc_089.txt": 1,
+    "doc_091.txt": 1,
+    "doc_093.txt": 2
+  },
+  "higher": {
+    "doc_028.txt": 1
+  },
+  "organ": {
+    "doc_028.txt": 1,
+    "doc_030.txt": 1,
+    "doc_071.txt": 1
+  },
+  "natur": {
+    "doc_029.txt": 1,
+    "doc_100.txt": 1,
+    "doc_103.txt": 1
+  },
+  "help": {
+    "doc_029.txt": 1,
+    "doc_041.txt": 1,
+    "doc_083.txt": 1
+  },
+  "understand": {
+    "doc_029.txt": 1,
+    "doc_049.txt": 1,
+    "doc_117.txt": 1
+  },
+  "intent": {
+    "doc_029.txt": 1
+  },
+  "behind": {
+    "doc_029.txt": 1
+  },
+  "beyond": {
+    "doc_029.txt": 1,
+    "doc_091.txt": 1,
+    "doc_102.txt": 1
+  },
+  "keyword": {
+    "doc_029.txt": 1,
+    "doc_079.txt": 1,
+    "doc_117.txt": 1
+  },
+  "name": {
+    "doc_030.txt": 1
+  },
+  "entiti": {
+    "doc_030.txt": 1,
+    "doc_096.txt": 1,
+    "doc_097.txt": 1,
+    "doc_098.txt": 1,
+    "doc_101.txt": 1
+  },
+  "recognit": {
+    "doc_030.txt": 1
+  },
+  "peopl": {
+    "doc_030.txt": 1,
+    "doc_089.txt": 1
+  },
+  "locat": {
+    "doc_030.txt": 1,
+    "doc_072.txt": 1,
+    "doc_073.txt": 1
+  },
+  "part": {
+    "doc_031.txt": 1,
+    "doc_110.txt": 1
+  },
+  "speech": {
+    "doc_031.txt": 1
+  },
+  "tag": {
+    "doc_031.txt": 1,
+    "doc_082.txt": 1,
+    "doc_085.txt": 1,
+    "doc_092.txt": 1
+  },
+  "label": {
+    "doc_031.txt": 1
+  },
+  "grammat": {
+    "doc_031.txt": 1
+  },
+  "role": {
+    "doc_031.txt": 1
+  },
+  "noun": {
+    "doc_031.txt": 1
+  },
+  "verb": {
+    "doc_031.txt": 1
+  },
+  "adject": {
+    "doc_031.txt": 1
+  },
+  "sens": {
+    "doc_032.txt": 1
+  },
+  "disambigu": {
+    "doc_032.txt": 1
+  },
+  "determin": {
+    "doc_032.txt": 1,
+    "doc_045.txt": 1,
+    "doc_103.txt": 1
+  },
+  "polysem": {
+    "doc_032.txt": 1
+  },
+  "intend": {
+    "doc_032.txt": 1
+  },
+  "context": {
+    "doc_032.txt": 1,
+    "doc_111.txt": 1
+  },
+  "their": {
+    "doc_033.txt": 1,
+    "doc_035.txt": 1,
+    "doc_044.txt": 1,
+    "doc_096.txt": 1
+  },
+  "resourc": {
+    "doc_033.txt": 1
+  },
+  "wordnet": {
+    "doc_033.txt": 1
+  },
+  "broaden": {
+    "doc_033.txt": 1
+  },
+  "algorithm": {
+    "doc_034.txt": 1,
+    "doc_046.txt": 1,
+    "doc_062.txt": 1,
+    "doc_069.txt": 1,
+    "doc_087.txt": 1
+  },
+  "porter": {
+    "doc_034.txt": 1
+  },
+  "stemmer": {
+    "doc_034.txt": 1
+  },
+  "suffix": {
+    "doc_034.txt": 1
+  },
+  "produc": {
+    "doc_034.txt": 1,
+    "doc_047.txt": 1
+  },
+  "lemmat": {
+    "doc_035.txt": 1
+  },
+  "dictionari": {
+    "doc_035.txt": 1,
+    "doc_060.txt": 1
+  },
+  "vocabulari": {
+    "doc_035.txt": 1
+  },
+  "morpholog": {
+    "doc_035.txt": 1
+  },
+  "analysi": {
+    "doc_035.txt": 1,
+    "doc_045.txt": 1,
+    "doc_077.txt": 1,
+    "doc_102.txt": 1
+  },
+  "n": {
+    "doc_036.txt": 2
+  },
+  "gram": {
+    "doc_036.txt": 1
+  },
+  "captur": {
+    "doc_036.txt": 1,
+    "doc_111.txt": 1,
+    "doc_113.txt": 1
+  },
+  "sequenc": {
+    "doc_036.txt": 1,
+    "doc_037.txt": 1
+  },
+  "consecut": {
+    "doc_036.txt": 1
+  },
+  "support": {
+    "doc_036.txt": 1,
+    "doc_052.txt": 1,
+    "doc_058.txt": 1,
+    "doc_059.txt": 1,
+    "doc_090.txt": 1
+  },
+  "phrase": {
+    "doc_036.txt": 1,
+    "doc_037.txt": 1
+  },
+  "proxim": {
+    "doc_036.txt": 1,
+    "doc_038.txt": 1,
+    "doc_073.txt": 1
+  },
+  "exact": {
+    "doc_037.txt": 1,
+    "doc_059.txt": 1
+  },
+  "order": {
+    "doc_037.txt": 1,
+    "doc_065.txt": 1
+  },
+  "find": {
+    "doc_038.txt": 1,
+    "doc_063.txt": 1,
+    "doc_064.txt": 1,
+    "doc_108.txt": 1
+  },
+  "occur": {
+    "doc_038.txt": 1
+  },
+  "distanc": {
+    "doc_038.txt": 1
+  },
+  "field": {
+    "doc_039.txt": 2
+  },
+  "restrict": {
+    "doc_039.txt": 1
+  },
+  "titl": {
+    "doc_039.txt": 1
+  },
+  "author": {
+    "doc_039.txt": 1,
+    "doc_076.txt": 2,
+    "doc_077.txt": 1
+  },
+  "abstract": {
+    "doc_039.txt": 1
+  },
+  "facet": {
+    "doc_040.txt": 1
+  },
+  "navig": {
+    "doc_040.txt": 1,
+    "doc_071.txt": 1
+  },
+  "filter": {
+    "doc_040.txt": 1
+  },
+  "attribut": {
+    "doc_040.txt": 1
+  },
+  "date": {
+    "doc_040.txt": 1,
+    "doc_100.txt": 1
+  },
+  "categori": {
+    "doc_040.txt": 1,
+    "doc_044.txt": 1,
+    "doc_106.txt": 1
+  },
+  "price": {
+    "doc_040.txt": 1,
+    "doc_095.txt": 1
+  },
+  "cluster": {
+    "doc_041.txt": 1,
+    "doc_042.txt": 2,
+    "doc_043.txt": 2,
+    "doc_071.txt": 2,
+    "doc_106.txt": 1,
+    "doc_107.txt": 2,
+    "doc_108.txt": 2
+  },
+  "group": {
+    "doc_041.txt": 1,
+    "doc_061.txt": 1,
+    "doc_106.txt": 1
+  },
+  "togeth": {
+    "doc_041.txt": 1,
+    "doc_067.txt": 1
+  },
+  "explor": {
+    "doc_041.txt": 1
+  },
+  "topic": {
+    "doc_041.txt": 1,
+    "doc_042.txt": 1,
+    "doc_046.txt": 1,
+    "doc_106.txt": 1
+  },
+  "hierarch": {
+    "doc_042.txt": 1,
+    "doc_107.txt": 1
+  },
+  "tree": {
+    "doc_042.txt": 1,
+    "doc_058.txt": 2
+  },
+  "broad": {
+    "doc_042.txt": 1
+  },
+  "narrow": {
+    "doc_042.txt": 1
+  },
+  "subtop": {
+    "doc_042.txt": 1
+  },
+  "k": {
+    "doc_043.txt": 2,
+    "doc_069.txt": 1
+  },
+  "partit": {
+    "doc_043.txt": 1
+  },
+  "into": {
+    "doc_043.txt": 1,
+    "doc_055.txt": 1,
+    "doc_061.txt": 1,
+    "doc_071.txt": 1,
+    "doc_106.txt": 1,
+    "doc_109.txt": 1,
+    "doc_110.txt": 1,
+    "doc_115.txt": 1
+  },
+  "classif": {
+    "doc_044.txt": 1
+  },
+  "predefin": {
+    "doc_044.txt": 1,
+    "doc_106.txt": 1
+  },
+  "supervis": {
+    "doc_044.txt": 1
+  },
+  "learn": {
+    "doc_044.txt": 1
+  },
+  "sentiment": {
+    "doc_045.txt": 1
+  },
+  "whether": {
+    "doc_045.txt": 1,
+    "doc_049.txt": 1,
+    "doc_082.txt": 1,
+    "doc_103.txt": 1
+  },
+  "express": {
+    "doc_045.txt": 1,
+    "doc_056.txt": 1,
+    "doc_100.txt": 1,
+    "doc_101.txt": 1,
+    "doc_104.txt": 1
+  },
+  "posit": {
+    "doc_045.txt": 1,
+    "doc_094.txt": 1,
+    "doc_120.txt": 1
+  },
+  "neg": {
+    "doc_045.txt": 1,
+    "doc_110.txt": 1
+  },
+  "neutral": {
+    "doc_045.txt": 1
+  },
+  "opinion": {
+    "doc_045.txt": 1
+  },
+  "theme": {
+    "doc_046.txt": 1
+  },
+  "dirichlet": {
+    "doc_046.txt": 1
+  },
+  "alloc": {
+    "doc_046.txt": 1
+  },
+  "summar": {
+    "doc_047.txt": 1
+  },
+  "short": {
+    "doc_047.txt": 1
+  },
+  "summari": {
+    "doc_047.txt": 1
+  },
+  "preserv": {
+    "doc_047.txt": 1
+  },
+  "key": {
+    "doc_047.txt": 1
+  },
+  "main": {
+    "doc_047.txt": 1
+  },
+  "point": {
+    "doc_047.txt": 1,
+    "doc_108.txt": 1
+  },
+  "question": {
+    "doc_048.txt": 2,
+    "doc_049.txt": 1,
+    "doc_096.txt": 1,
+    "doc_114.txt": 1
+  },
+  "answer": {
+    "doc_048.txt": 2,
+    "doc_049.txt": 1,
+    "doc_096.txt": 1,
+    "doc_114.txt": 1
+  },
+  "return": {
+    "doc_048.txt": 1
+  },
+  "direct": {
+    "doc_048.txt": 1
+  },
+  "rather": {
+    "doc_048.txt": 1
+  },
+  "machin": {
+    "doc_049.txt": 1,
+    "doc_051.txt": 1
+  },
+  "read": {
+    "doc_049.txt": 1
+  },
+  "comprehens": {
+    "doc_049.txt": 1
+  },
+  "passag": {
+    "doc_049.txt": 1,
+    "doc_105.txt": 1
+  },
+  "about": {
+    "doc_049.txt": 1
+  },
+  "cross": {
+    "doc_050.txt": 1,
+    "doc_051.txt": 1,
+    "doc_119.txt": 1
+  },
+  "lingual": {
+    "doc_050.txt": 1,
+    "doc_051.txt": 1
+  },
+  "differ": {
+    "doc_050.txt": 1,
+    "doc_101.txt": 1,
+    "doc_104.txt": 1
+  },
+  "translat": {
+    "doc_051.txt": 2,
+    "doc_091.txt": 1
+  },
+  "transliter": {
+    "doc_052.txt": 1
+  },
+  "convert": {
+    "doc_052.txt": 1,
+    "doc_054.txt": 1
+  },
+  "one": {
+    "doc_052.txt": 1,
+    "doc_064.txt": 1,
+    "doc_066.txt": 1,
+    "doc_103.txt": 1
+  },
+  "script": {
+    "doc_052.txt": 1
+  },
+  "anoth": {
+    "doc_052.txt": 1,
+    "doc_103.txt": 1
+  },
+  "write": {
+    "doc_052.txt": 1
+  },
+  "unicod": {
+    "doc_053.txt": 1
+  },
+  "ensur": {
+    "doc_053.txt": 1,
+    "doc_089.txt": 1
+  },
+  "consist": {
+    "doc_053.txt": 1
+  },
+  "represent": {
+    "doc_053.txt": 1
+  },
+  "charact": {
+    "doc_053.txt": 1
+  },
+  "accent": {
+    "doc_053.txt": 1
+  },
+  "diacrit": {
+    "doc_053.txt": 1
+  },
+  "case": {
+    "doc_054.txt": 2
+  },
+  "fold": {
+    "doc_054.txt": 1
+  },
+  "uppercas": {
+    "doc_054.txt": 1
+  },
+  "letter": {
+    "doc_054.txt": 1
+  },
+  "lowercas": {
+    "doc_054.txt": 1
+  },
+  "insensit": {
+    "doc_054.txt": 1
+  },
+  "split": {
+    "doc_055.txt": 1
+  },
+  "whitespac": {
+    "doc_055.txt": 1
+  },
+  "punctuat": {
+    "doc_055.txt": 1
+  },
+  "delimit": {
+    "doc_055.txt": 1
+  },
+  "regular": {
+    "doc_056.txt": 1
+  },
+  "power": {
+    "doc_056.txt": 1
+  },
+  "pattern": {
+    "doc_056.txt": 1
+  },
+  "manipul": {
+    "doc_056.txt": 1,
+    "doc_079.txt": 1
+  },
+  "string": {
+    "doc_056.txt": 1
+  },
+  "hash": {
+    "doc_057.txt": 1,
+    "doc_059.txt": 1,
+    "doc_080.txt": 1
+  },
+  "integ": {
+    "doc_057.txt": 1
+  },
+  "lookup": {
+    "doc_057.txt": 1,
+    "doc_059.txt": 1
+  },
+  "b": {
+    "doc_058.txt": 2
+  },
+  "rang": {
+    "doc_058.txt": 1,
+    "doc_059.txt": 1,
+    "doc_113.txt": 1
+  },
+  "dynam": {
+    "doc_058.txt": 1
+  },
+  "updat": {
+    "doc_058.txt": 1,
+    "doc_075.txt": 1
+  },
+  "provid": {
+    "doc_059.txt": 1
+  },
+  "constant": {
+    "doc_059.txt": 1
+  },
+  "do": {
+    "doc_059.txt": 1
+  },
+  "file": {
+    "doc_060.txt": 1
+  },
+  "separ": {
+    "doc_060.txt": 1
+  },
+  "disk": {
+    "doc_060.txt": 1
+  },
+  "access": {
+    "doc_060.txt": 1,
+    "doc_089.txt": 1
+  },
+  "dure": {
+    "doc_060.txt": 1,
+    "doc_062.txt": 1
+  },
+  "block": {
+    "doc_061.txt": 2
+  },
+  "address": {
+    "doc_061.txt": 1
+  },
+  "o": {
+    "doc_061.txt": 1
+  },
+  "skip": {
+    "doc_062.txt": 2
+  },
+  "pointer": {
+    "doc_062.txt": 1
+  },
+  "non": {
+    "doc_062.txt": 1,
+    "doc_110.txt": 1
+  },
+  "intersect": {
+    "doc_062.txt": 1,
+    "doc_063.txt": 1
+  },
+  "conjunct": {
+    "doc_063.txt": 1
+  },
+  "everi": {
+    "doc_063.txt": 1
+  },
+  "disjunct": {
+    "doc_064.txt": 1
+  },
+  "union": {
+    "doc_064.txt": 1
+  },
+  "least": {
+    "doc_064.txt": 1
+  },
+  "choos": {
+    "doc_065.txt": 1,
+    "doc_081.txt": 1
+  },
+  "minim": {
+    "doc_065.txt": 1
+  },
+  "total": {
+    "doc_065.txt": 1
+  },
+  "cost": {
+    "doc_065.txt": 1
+  },
+  "accumul": {
+    "doc_066.txt": 1
+  },
+  "move": {
+    "doc_066.txt": 1
+  },
+  "next": {
+    "doc_066.txt": 1
+  },
+  "comput": {
+    "doc_067.txt": 1
+  },
+  "complet": {
+    "doc_067.txt": 1
+  },
+  "earli": {
+    "doc_068.txt": 1
+  },
+  "termin": {
+    "doc_068.txt": 1
+  },
+  "stop": {
+    "doc_068.txt": 1
+  },
+  "onc": {
+    "doc_068.txt": 1
+  },
+  "enough": {
+    "doc_068.txt": 1
+  },
+  "top": {
+    "doc_068.txt": 1,
+    "doc_069.txt": 1,
+    "doc_118.txt": 1
+  },
+  "found": {
+    "doc_068.txt": 1
+  },
+  "threshold": {
+    "doc_069.txt": 1
+  },
+  "prune": {
+    "doc_069.txt": 1
+  },
+  "cannot": {
+    "doc_069.txt": 1
+  },
+  "reach": {
+    "doc_069.txt": 1
+  },
+  "minimum": {
+    "doc_069.txt": 1
+  },
+  "cach": {
+    "doc_070.txt": 1
+  },
+  "frequent": {
+    "doc_070.txt": 1
+  },
+  "memori": {
+    "doc_070.txt": 1
+  },
+  "serv": {
+    "doc_070.txt": 1,
+    "doc_081.txt": 1,
+    "doc_092.txt": 1
+  },
+  "repeat": {
+    "doc_070.txt": 1
+  },
+  "without": {
+    "doc_070.txt": 1,
+    "doc_106.txt": 1
+  },
+  "recomput": {
+    "doc_070.txt": 1
+  },
+  "themat": {
+    "doc_071.txt": 1
+  },
+  "discoveri": {
+    "doc_071.txt": 1
+  },
+  "person": {
+    "doc_072.txt": 1
+  },
+  "tailor": {
+    "doc_072.txt": 1,
+    "doc_091.txt": 1
+  },
+  "profil": {
+    "doc_072.txt": 1
+  },
+  "histori": {
+    "doc_072.txt": 1
+  },
+  "prefer": {
+    "doc_072.txt": 1,
+    "doc_081.txt": 1
+  },
+  "geograph": {
+    "doc_073.txt": 1
+  },
+  "latitud": {
+    "doc_073.txt": 1
+  },
+  "longitud": {
+    "doc_073.txt": 1
+  },
+  "tempor": {
+    "doc_074.txt": 1,
+    "doc_100.txt": 1
+  },
+  "bias": {
+    "doc_074.txt": 1
+  },
+  "toward": {
+    "doc_074.txt": 1
+  },
+  "recent": {
+    "doc_074.txt": 1,
+    "doc_075.txt": 1
+  },
+  "indic": {
+    "doc_074.txt": 1
+  },
+  "fresh": {
+    "doc_074.txt": 1,
+    "doc_075.txt": 1
+  },
+  "boost": {
+    "doc_075.txt": 1,
+    "doc_078.txt": 1
+  },
+  "been": {
+    "doc_075.txt": 1
+  },
+  "publish": {
+    "doc_075.txt": 1
+  },
+  "sensit": {
+    "doc_075.txt": 1,
+    "doc_080.txt": 1
+  },
+  "hit": {
+    "doc_076.txt": 1
+  },
+  "hub": {
+    "doc_077.txt": 2
+  },
+  "trust": {
+    "doc_078.txt": 2
+  },
+  "seed": {
+    "doc_078.txt": 1
+  },
+  "site": {
+    "doc_078.txt": 1
+  },
+  "combat": {
+    "doc_078.txt": 1
+  },
+  "spam": {
+    "doc_078.txt": 1,
+    "doc_079.txt": 1
+  },
+  "low": {
+    "doc_078.txt": 1
+  },
+  "qualiti": {
+    "doc_078.txt": 1,
+    "doc_089.txt": 1,
+    "doc_120.txt": 1
+  },
+  "detect": {
+    "doc_079.txt": 1,
+    "doc_080.txt": 1,
+    "doc_104.txt": 1
+  },
+  "techniqu": {
+    "doc_079.txt": 1,
+    "doc_109.txt": 1
+  },
+  "stuf": {
+    "doc_079.txt": 1
+  },
+  "cloak": {
+    "doc_079.txt": 1
+  },
+  "farm": {
+    "doc_079.txt": 1
+  },
+  "duplic": {
+    "doc_080.txt": 1
+  },
+  "near": {
+    "doc_080.txt": 1
+  },
+  "ident": {
+    "doc_080.txt": 1,
+    "doc_081.txt": 1
+  },
+  "shingl": {
+    "doc_080.txt": 1
+  },
+  "local": {
+    "doc_080.txt": 1,
+    "doc_091.txt": 1
+  },
+  "canon": {
+    "doc_081.txt": 1
+  },
+  "url": {
+    "doc_081.txt": 2,
+    "doc_083.txt": 1
+  },
+  "select": {
+    "doc_081.txt": 1
+  },
+  "version": {
+    "doc_081.txt": 1,
+    "doc_086.txt": 1,
+    "doc_092.txt": 1
+  },
+  "multipl": {
+    "doc_081.txt": 1,
+    "doc_090.txt": 1
+  },
+  "meta": {
+    "doc_082.txt": 1
+  },
+  "instruct": {
+    "doc_082.txt": 1
+  },
+  "follow": {
+    "doc_082.txt": 1,
+    "doc_103.txt": 1
+  },
+  "xml": {
+    "doc_083.txt": 1
+  },
+  "sitemap": {
+    "doc_083.txt": 1
+  },
+  "data": {
+    "doc_084.txt": 1,
+    "doc_096.txt": 1
+  },
+  "markup": {
+    "doc_084.txt": 1
+  },
+  "json": {
+    "doc_084.txt": 1
+  },
+  "ld": {
+    "doc_084.txt": 1
+  },
+  "display": {
+    "doc_084.txt": 1,
+    "doc_095.txt": 1
+  },
+  "rich": {
+    "doc_084.txt": 1
+  },
+  "open": {
+    "doc_085.txt": 1
+  },
+  "control": {
+    "doc_085.txt": 1
+  },
+  "share": {
+    "doc_085.txt": 1
+  },
+  "social": {
+    "doc_085.txt": 1
+  },
+  "media": {
+    "doc_085.txt": 1
+  },
+  "platform": {
+    "doc_085.txt": 1
+  },
+  "mobil": {
+    "doc_086.txt": 2
+  },
+  "first": {
+    "doc_086.txt": 1,
+    "doc_118.txt": 1
+  },
+  "priorit": {
+    "doc_086.txt": 1
+  },
+  "speed": {
+    "doc_087.txt": 1
+  },
+  "affect": {
+    "doc_087.txt": 1,
+    "doc_089.txt": 1
+  },
+  "experi": {
+    "doc_087.txt": 1
+  },
+  "factor": {
+    "doc_087.txt": 1,
+    "doc_110.txt": 2
+  },
+  "modern": {
+    "doc_087.txt": 1
+  },
+  "core": {
+    "doc_088.txt": 1
+  },
+  "vital": {
+    "doc_088.txt": 1
+  },
+  "load": {
+    "doc_088.txt": 1
+  },
+  "perform": {
+    "doc_088.txt": 1
+  },
+  "interact": {
+    "doc_088.txt": 1
+  },
+  "visual": {
+    "doc_088.txt": 1
+  },
+  "stabil": {
+    "doc_088.txt": 1
+  },
+  "usabl": {
+    "doc_089.txt": 1
+  },
+  "disabl": {
+    "doc_089.txt": 1
+  },
+  "internation": {
+    "doc_090.txt": 1
+  },
+  "adapt": {
+    "doc_090.txt": 1
+  },
+  "region": {
+    "doc_090.txt": 1,
+    "doc_091.txt": 1,
+    "doc_092.txt": 1,
+    "doc_108.txt": 1
+  },
+  "cultur": {
+    "doc_090.txt": 1
+  },
+  "convent": {
+    "doc_090.txt": 1
+  },
+  "simpl": {
+    "doc_091.txt": 1
+  },
+  "hreflang": {
+    "doc_092.txt": 1
+  },
+  "tell": {
+    "doc_092.txt": 1
+  },
+  "deliveri": {
+    "doc_093.txt": 1
+  },
+  "network": {
+    "doc_093.txt": 1
+  },
+  "distribut": {
+    "doc_093.txt": 1
+  },
+  "server": {
+    "doc_093.txt": 1
+  },
+  "worldwid": {
+    "doc_093.txt": 1
+  },
+  "latenc": {
+    "doc_093.txt": 1
+  },
+  "http": {
+    "doc_094.txt": 1
+  },
+  "encrypt": {
+    "doc_094.txt": 1
+  },
+  "secur": {
+    "doc_094.txt": 1
+  },
+  "commun": {
+    "doc_094.txt": 1
+  },
+  "signal": {
+    "doc_094.txt": 1
+  },
+  "snippet": {
+    "doc_095.txt": 1
+  },
+  "addit": {
+    "doc_095.txt": 1
+  },
+  "rate": {
+    "doc_095.txt": 1
+  },
+  "avail": {
+    "doc_095.txt": 1
+  },
+  "knowledg": {
+    "doc_096.txt": 1,
+    "doc_097.txt": 1
+  },
+  "directli": {
+    "doc_096.txt": 1
+  },
+  "connect": {
+    "doc_097.txt": 1,
+    "doc_102.txt": 1
+  },
+  "mention": {
+    "doc_097.txt": 1,
+    "doc_098.txt": 1
+  },
+  "entri": {
+    "doc_097.txt": 1
+  },
+  "wikidata": {
+    "doc_097.txt": 1
+  },
+  "dbpedia": {
+    "doc_097.txt": 1
+  },
+  "extract": {
+    "doc_098.txt": 1,
+    "doc_099.txt": 1,
+    "doc_100.txt": 1
+  },
+  "event": {
+    "doc_099.txt": 2
+  },
+  "occurr": {
+    "doc_099.txt": 1
+  },
+  "merger": {
+    "doc_099.txt": 1
+  },
+  "acquisit": {
+    "doc_099.txt": 1
+  },
+  "product": {
+    "doc_099.txt": 1
+  },
+  "launch": {
+    "doc_099.txt": 1
+  },
+  "recogn": {
+    "doc_100.txt": 1
+  },
+  "durat": {
+    "doc_100.txt": 1
+  },
+  "corefer": {
+    "doc_101.txt": 1
+  },
+  "resolut": {
+    "doc_101.txt": 1
+  },
+  "refer": {
+    "doc_101.txt": 1
+  },
+  "discours": {
+    "doc_102.txt": 1
+  },
+  "examin": {
+    "doc_102.txt": 1
+  },
+  "sentenc": {
+    "doc_102.txt": 2,
+    "doc_103.txt": 1,
+    "doc_104.txt": 1
+  },
+  "coher": {
+    "doc_102.txt": 1
+  },
+  "individu": {
+    "doc_102.txt": 1
+  },
+  "boundari": {
+    "doc_102.txt": 1
+  },
+  "entail": {
+    "doc_103.txt": 1
+  },
+  "infer": {
+    "doc_103.txt": 1
+  },
+  "paraphras": {
+    "doc_104.txt": 1
+  },
+  "pair": {
+    "doc_104.txt": 1,
+    "doc_107.txt": 1,
+    "doc_119.txt": 1
+  },
+  "close": {
+    "doc_105.txt": 1
+  },
+  "two": {
+    "doc_105.txt": 1
+  },
+  "unlabel": {
+    "doc_106.txt": 1
+  },
+  "agglom": {
+    "doc_107.txt": 1
+  },
+  "repeatedli": {
+    "doc_107.txt": 1
+  },
+  "merg": {
+    "doc_107.txt": 1
+  },
+  "densiti": {
+    "doc_108.txt": 2
+  },
+  "arbitrari": {
+    "doc_108.txt": 1
+  },
+  "shape": {
+    "doc_108.txt": 1
+  },
+  "dimension": {
+    "doc_109.txt": 2
+  },
+  "reduct": {
+    "doc_109.txt": 1
+  },
+  "pca": {
+    "doc_109.txt": 1
+  },
+  "project": {
+    "doc_109.txt": 1
+  },
+  "lower": {
+    "doc_109.txt": 1
+  },
+  "dimens": {
+    "doc_109.txt": 1
+  },
+  "matrix": {
+    "doc_110.txt": 2
+  },
+  "compon": {
+    "doc_110.txt": 1
+  },
+  "embed": {
+    "doc_111.txt": 1,
+    "doc_112.txt": 1
+  },
+  "dens": {
+    "doc_111.txt": 1,
+    "doc_115.txt": 1,
+    "doc_117.txt": 1
+  },
+  "doc2vec": {
+    "doc_112.txt": 1
+  },
+  "extend": {
+    "doc_112.txt": 1
+  },
+  "entir": {
+    "doc_112.txt": 1
+  },
+  "fix": {
+    "doc_112.txt": 1
+  },
+  "transform": {
+    "doc_113.txt": 1,
+    "doc_114.txt": 1
+  },
+  "self": {
+    "doc_113.txt": 1
+  },
+  "attent": {
+    "doc_113.txt": 1
+  },
+  "long": {
+    "doc_113.txt": 1
+  },
+  "depend": {
+    "doc_113.txt": 1
+  },
+  "bert": {
+    "doc_114.txt": 1
+  },
+  "pre": {
+    "doc_114.txt": 1
+  },
+  "train": {
+    "doc_114.txt": 1
+  },
+  "fine": {
+    "doc_114.txt": 1
+  },
+  "tune": {
+    "doc_114.txt": 1
+  },
+  "task": {
+    "doc_114.txt": 1
+  },
+  "approxim": {
+    "doc_115.txt": 1
+  },
+  "nearest": {
+    "doc_115.txt": 1
+  },
+  "neighbor": {
+    "doc_115.txt": 1
+  },
+  "spars": {
+    "doc_116.txt": 1,
+    "doc_117.txt": 1
+  },
+  "tradit": {
+    "doc_116.txt": 1
+  },
+  "hybrid": {
+    "doc_117.txt": 1
+  },
+  "leverag": {
+    "doc_117.txt": 1
+  },
+  "re": {
+    "doc_118.txt": 1
+  },
+  "expens": {
+    "doc_118.txt": 1
+  },
+  "stage": {
+    "doc_118.txt": 1
+  },
+  "ranker": {
+    "doc_118.txt": 1
+  },
+  "jointli": {
+    "doc_119.txt": 1
+  },
+  "accur": {
+    "doc_119.txt": 1
+  },
+  "bi": {
+    "doc_119.txt": 1
+  },
+  "metric": {
+    "doc_120.txt": 1
+  },
+  "ndcg": {
+    "doc_120.txt": 1
+  },
+  "consid": {
+    "doc_120.txt": 1
+  }
+}

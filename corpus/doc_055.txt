@@ -1,0 +1,1 @@
+Tokenization splits text into words using whitespace and punctuation as delimiters.

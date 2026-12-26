@@ -1,0 +1,1 @@
+Proximity search finds documents where query terms occur within a specified distance of each other.

@@ -1,0 +1,1 @@
+Structured snippets display additional information such as ratings, prices, and availability in search results.

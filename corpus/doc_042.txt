@@ -1,0 +1,1 @@
+Hierarchical clustering builds a tree of document clusters from broad topics to narrow subtopics.

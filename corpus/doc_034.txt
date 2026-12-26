@@ -1,0 +1,1 @@
+Stemming algorithms such as the Porter stemmer remove suffixes to produce word roots for conflation.

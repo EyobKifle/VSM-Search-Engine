@@ -1,0 +1,1 @@
+Mobile-first indexing prioritizes the mobile version of a page for ranking and indexing.

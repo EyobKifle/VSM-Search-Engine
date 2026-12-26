@@ -1,0 +1,1 @@
+Inverse document frequency reduces the weight of terms that appear in many documents across the collection.

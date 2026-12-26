@@ -1,0 +1,1 @@
+Freshness scoring boosts documents that have been recently updated or published in response to time-sensitive queries.

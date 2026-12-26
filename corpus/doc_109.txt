@@ -1,0 +1,1 @@
+Dimensionality reduction techniques such as PCA project high-dimensional term vectors into lower dimensions.

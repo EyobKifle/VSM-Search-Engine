@@ -1,0 +1,1 @@
+Latent semantic indexing uses singular value decomposition to uncover hidden relationships between terms and documents.

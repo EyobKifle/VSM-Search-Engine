@@ -1,0 +1,1 @@
+Hybrid retrieval combines sparse and dense retrieval to leverage keyword matching and semantic understanding.

@@ -1,0 +1,1 @@
+Spam detection identifies manipulative techniques such as keyword stuffing, cloaking, and link farms.

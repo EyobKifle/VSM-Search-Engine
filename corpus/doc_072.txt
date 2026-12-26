@@ -1,0 +1,1 @@
+Personalization tailors search results based on user profile, location, search history, and preferences.

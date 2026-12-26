@@ -1,0 +1,1 @@
+Summarization produces a short summary of a document that preserves its key information and main points.

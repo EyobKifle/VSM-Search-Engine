@@ -1,0 +1,1 @@
+Evaluation metrics such as NDCG measure ranking quality by considering the positions of relevant results.

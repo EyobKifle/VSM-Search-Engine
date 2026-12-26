@@ -1,0 +1,1 @@
+Term-at-a-time processing accumulates scores for one query term across all documents before moving to the next.
