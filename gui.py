@@ -1,10 +1,15 @@
-"""Minimalist Google-style desktop GUI for the VSM search engine."""
+"""Modern Google-style web GUI for the VSM search engine.
 
+Starts a lightweight local HTTP server using Python's built-in http.server
+and opens a clean, responsive Google-inspired UI in your default browser.
+"""
+
+import json
 import os
-import re
 import threading
-import tkinter as tk
-from tkinter import messagebox, ttk
+import urllib.parse
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from index_constructor import build_index, load_index, save_index
 from retrieval import search
@@ -13,399 +18,564 @@ from retrieval import search
 CORPUS_DIR = os.path.abspath("corpus")
 INDEX_PATH = os.path.abspath("index.json")
 
-PLACEHOLDER = "Search documents..."
-BG = "#ffffff"
-TEXT = "#202124"
-MUTED = "#5f6368"
-LINK = "#1a0dab"
-BORDER = "#dfe1e5"
-BTN_BG = "#f8f9fa"
-BTN_HOVER = "#f1f3f4"
+STATE = {
+    "index": None,
+    "doc_count": 0,
+    "building": False,
+}
 
 
-class GoogleStyleSearchGUI:
-    """Minimalist search interface inspired by Google Search."""
-
-    def __init__(self, root: tk.Tk) -> None:
-        self.root = root
-        self.root.title("Search")
-        self.root.geometry("820x620")
-        self.root.minsize(600, 440)
-        self.root.configure(bg=BG)
-
-        self.index: dict | None = None
-        self.doc_count = 0
-        self.is_building = False
-        self.last_results: list[tuple[str, float]] = []
-        self.last_query = ""
-
-        self.viewing_doc = False
-
-        self._build_ui()
-        self._load_or_build_index()
-
-    def _build_ui(self) -> None:
-        self.container = tk.Frame(self.root, bg=BG)
-        self.container.pack(fill=tk.BOTH, expand=True, padx=32, pady=24)
-
-        # Header + Search bar
-        self.header_frame = tk.Frame(self.container, bg=BG)
-        self.header_frame.pack(fill=tk.X, pady=(40, 20))
-
-        self.title_label = tk.Label(
-            self.header_frame,
-            text="IR Search",
-            font=("Segoe UI", 28, "bold"),
-            fg=TEXT,
-            bg=BG,
-        )
-        self.title_label.pack(pady=(0, 16))
-
-        search_row = tk.Frame(self.header_frame, bg=BG)
-        search_row.pack()
-
-        entry_border = tk.Frame(
-            search_row, bg=BORDER, padx=1, pady=1
-        )
-        entry_border.pack(side=tk.LEFT)
-
-        self.query_var = tk.StringVar()
-        self.query_entry = tk.Entry(
-            entry_border,
-            textvariable=self.query_var,
-            font=("Segoe UI", 12),
-            width=44,
-            bd=0,
-            bg=BG,
-            fg=MUTED,
-            insertbackground=TEXT,
-        )
-        self.query_entry.insert(0, PLACEHOLDER)
-        self.query_entry.pack(side=tk.LEFT, ipady=7, padx=(12, 4))
-        self.query_entry.bind("<FocusIn>", self._on_entry_focus_in)
-        self.query_entry.bind("<FocusOut>", self._on_entry_focus_out)
-        self.query_entry.bind("<Return>", lambda _e: self._run_search())
-        self.query_entry.bind("<KeyRelease>", self._on_key_release)
-
-        self.clear_btn = tk.Label(
-            entry_border,
-            text="✕",
-            font=("Segoe UI", 10),
-            fg=MUTED,
-            bg=BG,
-            cursor="hand2",
-            padx=8,
-        )
-        self.clear_btn.bind("<Button-1>", lambda _e: self._clear_search())
-
-        self.search_btn = tk.Button(
-            search_row,
-            text="Search",
-            command=self._run_search,
-            font=("Segoe UI", 10),
-            bg=BTN_BG,
-            fg=TEXT,
-            activebackground=BTN_HOVER,
-            relief=tk.FLAT,
-            padx=16,
-            pady=8,
-            cursor="hand2",
-        )
-        self.search_btn.pack(side=tk.LEFT, padx=(10, 0))
-        self.search_btn.bind("<Enter>", lambda _e: self.search_btn.config(bg=BTN_HOVER))
-        self.search_btn.bind("<Leave>", lambda _e: self.search_btn.config(bg=BTN_BG))
-
-        # Subtle status + rebuild link
-        status_row = tk.Frame(self.header_frame, bg=BG)
-        status_row.pack(pady=(8, 0))
-
-        self.info_label = tk.Label(
-            status_row,
-            text="",
-            font=("Segoe UI", 9),
-            fg=MUTED,
-            bg=BG,
-        )
-        self.info_label.pack(side=tk.LEFT)
-
-        self.rebuild_link = tk.Label(
-            status_row,
-            text=" · Rebuild index",
-            font=("Segoe UI", 9, "underline"),
-            fg=MUTED,
-            bg=BG,
-            cursor="hand2",
-        )
-        self.rebuild_link.pack(side=tk.LEFT)
-        self.rebuild_link.bind("<Button-1>", lambda _e: self._start_build_index())
-
-        self.root.bind("<Escape>", self._on_escape)
-
-        # Results / Document view area
-        self.content_frame = tk.Frame(self.container, bg=BG)
-        self.content_frame.pack(fill=tk.BOTH, expand=True)
-
-        self.canvas = tk.Canvas(self.content_frame, bg=BG, highlightthickness=0)
-        self.scrollbar = ttk.Scrollbar(
-            self.content_frame, orient=tk.VERTICAL, command=self.canvas.yview
-        )
-        self.results_frame = tk.Frame(self.canvas, bg=BG)
-
-        self.results_frame.bind(
-            "<Configure>",
-            lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")),
-        )
-        self.canvas_window = self.canvas.create_window(
-            (0, 0), window=self.results_frame, anchor="nw"
-        )
-        self.canvas.bind(
-            "<Configure>",
-            lambda e: self.canvas.itemconfig(self.canvas_window, width=e.width),
-        )
-        self.canvas.configure(yscrollcommand=self.scrollbar.set)
-        self.canvas.bind_all(
-            "<MouseWheel>",
-            lambda e: self.canvas.yview_scroll(int(-1 * (e.delta / 120)), "units"),
-        )
-
-    def _load_or_build_index(self) -> None:
-        if os.path.isfile(INDEX_PATH):
-            try:
-                self.index = load_index(INDEX_PATH)
-                self.doc_count = len(
-                    {doc_id for postings in self.index.values() for doc_id in postings}
-                )
-                self.info_label.config(text=f"{self.doc_count} documents indexed")
-                return
-            except Exception:
-                pass
-
-        if os.path.isdir(CORPUS_DIR):
-            self._start_build_index()
-        else:
-            self.info_label.config(text="Corpus folder not found")
-
-    def _start_build_index(self) -> None:
-        if self.is_building:
-            return
-        self.is_building = True
-        self.info_label.config(text="Building index...")
-        threading.Thread(target=self._build_worker, daemon=True).start()
-
-    def _build_worker(self) -> None:
+def ensure_index() -> None:
+    """Load index.json if present, otherwise build it from corpus/."""
+    if os.path.isfile(INDEX_PATH):
         try:
-            index = build_index(CORPUS_DIR)
-            save_index(index, INDEX_PATH)
-            doc_count = len(
-                [f for f in os.listdir(CORPUS_DIR) if f.lower().endswith(".txt")]
+            idx = load_index(INDEX_PATH)
+            STATE["index"] = idx
+            STATE["doc_count"] = len(
+                {doc_id for postings in idx.values() for doc_id in postings}
             )
-            self.root.after(0, self._on_build_done, index, doc_count)
-        except Exception as exc:
-            self.root.after(0, self._on_build_error, str(exc))
-
-    def _on_build_done(self, index: dict, doc_count: int) -> None:
-        self.index = index
-        self.doc_count = doc_count
-        self.is_building = False
-        self.info_label.config(text=f"{self.doc_count} documents indexed")
-
-    def _on_build_error(self, msg: str) -> None:
-        self.is_building = False
-        self.info_label.config(text="Index build failed")
-        messagebox.showerror("Error", msg)
-
-    def _on_entry_focus_in(self, _event: tk.Event) -> None:
-        if self.query_entry.get() == PLACEHOLDER:
-            self.query_entry.delete(0, tk.END)
-            self.query_entry.config(fg=TEXT)
-
-    def _on_entry_focus_out(self, _event: tk.Event) -> None:
-        if not self.query_entry.get().strip():
-            self.query_entry.delete(0, tk.END)
-            self.query_entry.insert(0, PLACEHOLDER)
-            self.query_entry.config(fg=MUTED)
-            self.clear_btn.pack_forget()
-
-    def _on_key_release(self, _event: tk.Event) -> None:
-        val = self.query_entry.get()
-        if val and val != PLACEHOLDER:
-            self.clear_btn.pack(side=tk.RIGHT)
-        else:
-            self.clear_btn.pack_forget()
-
-    def _clear_search(self) -> None:
-        self.query_entry.delete(0, tk.END)
-        self.query_entry.config(fg=TEXT)
-        self.clear_btn.pack_forget()
-        self.query_entry.focus_set()
-
-    def _on_escape(self, _event: tk.Event) -> None:
-        if self.viewing_doc:
-            self._show_results()
-        else:
-            self._clear_search()
-
-    def _run_search(self) -> None:
-        if self.index is None:
-            self.info_label.config(text="Index is still building, please wait...")
             return
-
-        query = self.query_var.get().strip()
-        if not query or query == PLACEHOLDER:
-            return
-
-        self.last_query = query
-        self.last_results = search(query, self.index, self.doc_count)
-
-        # Compact header once a search is performed
-        self.header_frame.pack_configure(pady=(0, 14))
-        self.title_label.config(font=("Segoe UI", 18, "bold"))
-        self.title_label.pack_configure(pady=(0, 8))
-
-        self._show_results()
-
-    def _clear_content(self) -> None:
-        for widget in self.results_frame.winfo_children():
-            widget.destroy()
-        self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
-
-    def _show_results(self) -> None:
-        self.viewing_doc = False
-        self._clear_content()
-        self.canvas.yview_moveto(0)
-
-        if not self.last_results:
-            tk.Label(
-                self.results_frame,
-                text=f"No results found for '{self.last_query}'.",
-                font=("Segoe UI", 11),
-                fg=MUTED,
-                bg=BG,
-            ).pack(anchor="w", pady=12)
-            return
-
-        tk.Label(
-            self.results_frame,
-            text=f"{len(self.last_results)} results",
-            font=("Segoe UI", 9),
-            fg=MUTED,
-            bg=BG,
-        ).pack(anchor="w", pady=(0, 12))
-
-        for doc_id, score in self.last_results:
-            item = tk.Frame(self.results_frame, bg=BG)
-            item.pack(fill=tk.X, pady=(0, 16))
-
-            title = tk.Label(
-                item,
-                text=doc_id,
-                font=("Segoe UI", 12, "underline"),
-                fg=LINK,
-                bg=BG,
-                cursor="hand2",
-            )
-            title.pack(anchor="w")
-            title.bind("<Button-1>", lambda _e, d=doc_id: self._open_document(d))
-
-            snippet = self._get_snippet(doc_id)
-            tk.Label(
-                item,
-                text=snippet,
-                font=("Segoe UI", 10),
-                fg=TEXT,
-                bg=BG,
-                wraplength=720,
-                justify=tk.LEFT,
-            ).pack(anchor="w", pady=(2, 0))
-
-            tk.Label(
-                item,
-                text=f"Score: {score:.4f}",
-                font=("Segoe UI", 8),
-                fg=MUTED,
-                bg=BG,
-            ).pack(anchor="w", pady=(2, 0))
-
-    def _get_snippet(self, doc_id: str, max_len: int = 180) -> str:
-        path = os.path.join(CORPUS_DIR, doc_id)
-        try:
-            with open(path, "r", encoding="utf-8", errors="replace") as f:
-                text = " ".join(f.read().split())
-            return text[:max_len] + ("..." if len(text) > max_len else "")
         except Exception:
-            return ""
+            pass
 
-    def _open_document(self, doc_id: str) -> None:
-        self.viewing_doc = True
-        self._clear_content()
-        self.canvas.yview_moveto(0)
+    if os.path.isdir(CORPUS_DIR):
+        rebuild_index()
 
-        back = tk.Label(
-            self.results_frame,
-            text="← Back to results",
-            font=("Segoe UI", 10, "underline"),
-            fg=LINK,
-            bg=BG,
-            cursor="hand2",
+
+def rebuild_index() -> None:
+    """Build and save index.json."""
+    if STATE["building"] or not os.path.isdir(CORPUS_DIR):
+        return
+    STATE["building"] = True
+    try:
+        idx = build_index(CORPUS_DIR)
+        save_index(idx, INDEX_PATH)
+        STATE["index"] = idx
+        STATE["doc_count"] = len(
+            [f for f in os.listdir(CORPUS_DIR) if f.lower().endswith(".txt")]
         )
-        back.pack(anchor="w", pady=(0, 12))
-        back.bind("<Button-1>", lambda _e: self._show_results())
+    finally:
+        STATE["building"] = False
 
-        tk.Label(
-            self.results_frame,
-            text=doc_id,
-            font=("Segoe UI", 14, "bold"),
-            fg=TEXT,
-            bg=BG,
-        ).pack(anchor="w", pady=(0, 10))
 
-        path = os.path.join(CORPUS_DIR, doc_id)
-        try:
+HTML_PAGE = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Medical Corpus Search</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #202124;
+    --muted: #5f6368;
+    --link: #1a0dab;
+    --border: #dfe1e5;
+    --hover-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+    --btn-bg: #f8f9fa;
+    --btn-border: #dadce0;
+    --highlight: #fff3a8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .medical-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    background-color: #eef9fb;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2300acc1' stroke-width='1.2' stroke-opacity='0.18'%3E%3Cpath d='M25 18v14M18 25h14'/%3E%3Cpath d='M85 78v14M78 85h14'/%3E%3Ccircle cx='90' cy='28' r='8'/%3E%3Cpath d='M10 92 q10 -12 20 0 t20 0'/%3E%3Cpath d='M55 48 l6 0 l3 -8 l5 16 l4 -8 l7 0'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .medical-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    background: linear-gradient(
+      to top,
+      rgba(224, 247, 250, 0.45) 0%,
+      rgba(255, 255, 255, 0.72) 45%,
+      rgba(255, 255, 255, 0.98) 78%,
+      #ffffff 100%
+    );
+  }
+  .home-wrapper, .main-content {
+    position: relative;
+    z-index: 1;
+  }
+  .home-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    transition: all 0.2s ease;
+  }
+  body.has-results .home-wrapper {
+    flex: 0;
+    align-items: flex-start;
+    padding: 20px 32px 14px;
+    border-bottom: 1px solid #ebebeb;
+  }
+  .logo {
+    font-family: "Georgia", "Cambria", "Times New Roman", serif;
+    font-size: 52px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+    user-select: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .med-cross {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+  body.has-results .med-cross {
+    width: 22px;
+    height: 22px;
+  }
+  body.has-results .logo {
+    font-size: 26px;
+    margin-bottom: 0;
+    margin-right: 28px;
+  }
+  .c-black { color: #000000; }
+  .c-red { color: #ea4335; }
+  .c-yellow { color: #fbbc05; }
+  .c-green { color: #34a853; }
+
+  .search-area {
+    width: 100%;
+    max-width: 584px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  body.has-results .header-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 860px;
+  }
+  body.has-results .search-area {
+    flex-direction: row;
+    max-width: 620px;
+    gap: 12px;
+  }
+  .search-box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 0 16px;
+    height: 46px;
+    background: #fff;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .search-box:hover, .search-box:focus-within {
+    box-shadow: var(--hover-shadow);
+    border-color: rgba(223, 225, 229, 0);
+  }
+  .search-icon {
+    color: #9aa0a6;
+    font-size: 16px;
+    margin-right: 12px;
+    user-select: none;
+  }
+  #queryInput {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    color: var(--text);
+    background: transparent;
+  }
+  #clearBtn {
+    display: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  #clearBtn:hover { color: var(--text); }
+
+  .actions {
+    margin-top: 22px;
+    display: flex;
+    gap: 12px;
+  }
+  body.has-results .actions {
+    margin-top: 0;
+  }
+  .btn {
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-bg);
+    border-radius: 4px;
+    color: #3c4043;
+    font-size: 14px;
+    padding: 9px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover {
+    border-color: var(--btn-border);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+  }
+  .status-line {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  body.has-results .status-line {
+    display: none;
+  }
+  .rebuild-link {
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+  .rebuild-link:hover { color: var(--text); }
+
+  .main-content {
+    display: none;
+    width: 100%;
+    max-width: 720px;
+    margin: 20px 0 48px 156px;
+    padding: 0 16px;
+  }
+  body.has-results .main-content {
+    display: block;
+  }
+  @media (max-width: 820px) {
+    .main-content { margin-left: 0; }
+    body.has-results .header-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+  .results-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .result-card {
+    margin-bottom: 26px;
+  }
+  .result-title {
+    font-size: 19px;
+    color: var(--link);
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+  .result-title:hover { text-decoration: underline; }
+  .result-snippet {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #4d5156;
+  }
+  .result-score {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  mark {
+    background: var(--highlight);
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  .doc-view {
+    animation: fadeIn 0.15s ease;
+  }
+  .back-link {
+    display: inline-block;
+    color: var(--link);
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 16px;
+    text-decoration: none;
+  }
+  .back-link:hover { text-decoration: underline; }
+  .doc-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 14px;
+  }
+  .doc-body {
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    color: var(--text);
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 20px;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+  <div class="medical-bg" aria-hidden="true"></div>
+  <div class="home-wrapper">
+    <div class="header-row">
+      <div class="logo" onclick="goHome()" title="Home">
+        <svg class="med-cross" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="13" y="3" width="10" height="30" rx="2.5" fill="#00acc1"/>
+          <rect x="3" y="13" width="30" height="10" rx="2.5" fill="#00acc1"/>
+        </svg>
+        <span class="c-black">Medical Corpus</span>
+        
+                    </div>
+      <div class="search-area">
+        <div class="search-box">
+          <span class="search-icon">&#128269;</span>
+          <input id="queryInput" type="text" placeholder="Search documents..." autocomplete="off" autofocus />
+          <button id="clearBtn" title="Clear">&times;</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="searchBtn">Search</button>
+        </div>
+      </div>
+    </div>
+    <div class="status-line">
+      <span id="statusText">Loading index...</span>
+      <span class="rebuild-link" onclick="rebuildIndex()">Rebuild index</span>
+    </div>
+  </div>
+
+  <div class="main-content" id="mainContent"></div>
+
+<script>
+  const queryInput = document.getElementById("queryInput");
+  const clearBtn = document.getElementById("clearBtn");
+  const searchBtn = document.getElementById("searchBtn");
+  const statusText = document.getElementById("statusText");
+  const mainContent = document.getElementById("mainContent");
+
+  let lastQuery = "";
+  let lastResults = [];
+
+  async function fetchStatus() {
+    const res = await fetch("/api/status");
+    const data = await res.json();
+    if (data.building) {
+      statusText.textContent = "Building index...";
+      setTimeout(fetchStatus, 800);
+    } else if (data.ready) {
+      statusText.textContent = `${data.doc_count} documents indexed`;
+    } else {
+      statusText.textContent = "Corpus not found";
+    }
+  }
+
+  async function rebuildIndex() {
+    statusText.textContent = "Rebuilding index...";
+    await fetch("/api/rebuild", { method: "POST" });
+    fetchStatus();
+  }
+
+  function goHome() {
+    document.body.classList.remove("has-results");
+    mainContent.innerHTML = "";
+    queryInput.value = "";
+    clearBtn.style.display = "none";
+    queryInput.focus();
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function highlightTerms(text, query) {
+    let html = escapeHtml(text);
+    const terms = [...new Set(query.match(/\w+/g) || [])].filter(t => t.length > 1);
+    for (const term of terms) {
+      const re = new RegExp(`\\b(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b`, "gi");
+      html = html.replace(re, "<mark>$1</mark>");
+    }
+    return html;
+  }
+
+  async function runSearch() {
+    const q = queryInput.value.trim();
+    if (!q) return;
+    lastQuery = q;
+
+    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    lastResults = data.results || [];
+
+    document.body.classList.add("has-results");
+    renderResults();
+  }
+
+  function renderResults() {
+    if (!lastResults.length) {
+      mainContent.innerHTML = `<div class="results-meta">No results found for <b>${escapeHtml(lastQuery)}</b>.</div>`;
+      return;
+    }
+    let html = `<div class="results-meta">About ${lastResults.length} results</div>`;
+    for (const item of lastResults) {
+      html += `
+        <div class="result-card">
+          <a class="result-title" onclick="openDoc('${escapeHtml(item.doc_id)}')">${escapeHtml(item.doc_id)}</a>
+          <div class="result-snippet">${highlightTerms(item.snippet, lastQuery)}</div>
+          <div class="result-score">Score: ${item.score.toFixed(4)}</div>
+        </div>`;
+    }
+    mainContent.innerHTML = html;
+  }
+
+  async function openDoc(docId) {
+    const res = await fetch(`/api/doc?id=${encodeURIComponent(docId)}`);
+    const data = await res.json();
+    mainContent.innerHTML = `
+      <div class="doc-view">
+        <a class="back-link" onclick="renderResults()">&larr; Back to results</a>
+        <h2 class="doc-title">${escapeHtml(docId)}</h2>
+        <div class="doc-body">${highlightTerms(data.content || "", lastQuery)}</div>
+      </div>`;
+    window.scrollTo(0, 0);
+  }
+
+  queryInput.addEventListener("input", () => {
+    clearBtn.style.display = queryInput.value ? "block" : "none";
+  });
+  queryInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") runSearch();
+  });
+  clearBtn.addEventListener("click", () => {
+    queryInput.value = "";
+    clearBtn.style.display = "none";
+    queryInput.focus();
+  });
+  searchBtn.addEventListener("click", runSearch);
+
+  fetchStatus();
+</script>
+</body>
+</html>
+"""
+
+
+class SearchHandler(BaseHTTPRequestHandler):
+    """HTTP request handler for the search UI and JSON API."""
+
+    def log_message(self, format: str, *args) -> None:
+        return  # Keep terminal quiet
+
+    def _send_json(self, payload: dict, status: int = 200) -> None:
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+
+        if parsed.path == "/":
+            body = HTML_PAGE.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if parsed.path == "/api/status":
+            self._send_json({
+                "ready": STATE["index"] is not None,
+                "doc_count": STATE["doc_count"],
+                "building": STATE["building"],
+            })
+            return
+
+        if parsed.path == "/api/search":
+            params = urllib.parse.parse_qs(parsed.query)
+            q = params.get("q", [""])[0].strip()
+            if not q or STATE["index"] is None:
+                self._send_json({"results": []})
+                return
+
+            raw_results = search(q, STATE["index"], STATE["doc_count"])
+            results = []
+            for doc_id, score in raw_results:
+                snippet = _read_snippet(doc_id)
+                results.append({"doc_id": doc_id, "score": score, "snippet": snippet})
+            self._send_json({"results": results})
+            return
+
+        if parsed.path == "/api/doc":
+            params = urllib.parse.parse_qs(parsed.query)
+            doc_id = os.path.basename(params.get("id", [""])[0])
+            path = os.path.join(CORPUS_DIR, doc_id)
+            if not os.path.isfile(path):
+                self._send_json({"content": "Document not found."}, status=404)
+                return
             with open(path, "r", encoding="utf-8", errors="replace") as f:
-                content = f.read()
-        except Exception as exc:
-            content = f"Could not read file: {exc}"
+                self._send_json({"content": f.read()})
+            return
 
-        text_box = tk.Text(
-            self.results_frame,
-            wrap=tk.WORD,
-            font=("Segoe UI", 10),
-            bg=BG,
-            fg=TEXT,
-            bd=0,
-            highlightthickness=0,
-            height=22,
-        )
-        text_box.insert("1.0", content)
-        text_box.tag_configure("hl", background="#fff3a8")
+        self.send_error(404)
 
-        for term in set(re.findall(r"\w+", self.last_query)):
-            if len(term) <= 1:
-                continue
-            start = "1.0"
-            while True:
-                pos = text_box.search(
-                    rf"\m{re.escape(term)}\M",
-                    start,
-                    stopindex=tk.END,
-                    nocase=True,
-                    regexp=True,
-                )
-                if not pos:
-                    break
-                end = f"{pos}+{len(term)}c"
-                text_box.tag_add("hl", pos, end)
-                start = end
+    def do_POST(self) -> None:
+        if self.path == "/api/rebuild":
+            threading.Thread(target=rebuild_index, daemon=True).start()
+            self._send_json({"started": True})
+            return
+        self.send_error(404)
 
-        text_box.config(state=tk.DISABLED)
-        text_box.pack(fill=tk.BOTH, expand=True)
+
+def _read_snippet(doc_id: str, max_len: int = 200) -> str:
+    path = os.path.join(CORPUS_DIR, os.path.basename(doc_id))
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            text = " ".join(f.read().split())
+        return text[:max_len] + ("..." if len(text) > max_len else "")
+    except Exception:
+        return ""
 
 
 def main() -> None:
-    root = tk.Tk()
-    GoogleStyleSearchGUI(root)
-    root.mainloop()
+    threading.Thread(target=ensure_index, daemon=True).start()
+    server = ThreadingHTTPServer(("127.0.0.1", 0), SearchHandler)
+    port = server.server_address[1]
+    url = f"http://127.0.0.1:{port}/"
+    print(f"IR Search GUI running at {url} (Press Ctrl+C to stop)")
+    webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
 
 
 if __name__ == "__main__":
