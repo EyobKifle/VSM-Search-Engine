@@ -1,0 +1,50 @@
+{
+  "information retrieval ranking": [
+    "doc_001.txt",
+    "doc_002.txt",
+    "doc_003.txt",
+    "doc_008.txt",
+    "doc_015.txt",
+    "doc_016.txt",
+    "doc_022.txt"
+  ],
+  "tf idf cosine similarity": [
+    "doc_003.txt",
+    "doc_004.txt",
+    "doc_005.txt",
+    "doc_012.txt",
+    "doc_013.txt",
+    "doc_024.txt",
+    "doc_116.txt"
+  ],
+  "stemming stopword tokenization": [
+    "doc_006.txt",
+    "doc_009.txt",
+    "doc_010.txt",
+    "doc_034.txt",
+    "doc_035.txt",
+    "doc_054.txt",
+    "doc_055.txt"
+  ],
+  "inverted index postings": [
+    "doc_007.txt",
+    "doc_018.txt",
+    "doc_019.txt",
+    "doc_057.txt",
+    "doc_058.txt",
+    "doc_059.txt",
+    "doc_060.txt",
+    "doc_061.txt",
+    "doc_062.txt"
+  ],
+  "machine learning embeddings transformers": [
+    "doc_044.txt",
+    "doc_046.txt",
+    "doc_111.txt",
+    "doc_112.txt",
+    "doc_113.txt",
+    "doc_114.txt",
+    "doc_115.txt",
+    "doc_117.txt"
+  ]
+}
