@@ -14,6 +14,7 @@ a list of relevant document IDs, e.g.:
 """
 
 import json
+import math
 
 from retrieval import search
 
@@ -83,6 +84,34 @@ def mean_reciprocal_rank(results_by_query):
     return sum(rr) / len(rr) if rr else 0.0
 
 
+def dcg_at_k(retrieved, relevant, k):
+    """Discounted Cumulative Gain at k (binary relevance)."""
+    relevant_set = set(relevant)
+    dcg = 0.0
+    for i, doc in enumerate(retrieved[:k], start=1):
+        if doc in relevant_set:
+            dcg += 1.0 / math.log2(i + 1)
+    return dcg
+
+
+def idcg_at_k(relevant, k):
+    """Ideal DCG at k (all relevant docs ranked first)."""
+    relevant_set = set(relevant)
+    n_rel = min(len(relevant_set), k)
+    dcg = 0.0
+    for i in range(1, n_rel + 1):
+        dcg += 1.0 / math.log2(i + 1)
+    return dcg
+
+
+def ndcg_at_k(retrieved, relevant, k):
+    """Normalized Discounted Cumulative Gain at k."""
+    ideal = idcg_at_k(relevant, k)
+    if ideal == 0:
+        return 0.0
+    return dcg_at_k(retrieved, relevant, k) / ideal
+
+
 def evaluate(index, N, relevance, top_k=10):
     """Run queries and compute metrics.
 
@@ -107,13 +136,17 @@ def evaluate(index, N, relevance, top_k=10):
             "recall": recall_at_k(retrieved, relevant, top_k),
             "f1": f1_at_k(retrieved, relevant, top_k),
             "ap": average_precision(retrieved, relevant),
+            "ndcg": ndcg_at_k(retrieved, relevant, top_k),
         }
+
+    ndcgs = [m["ndcg"] for m in per_query.values()]
 
     return {
         "num_queries": len(relevance),
         "top_k": top_k,
         "map": mean_average_precision(results_by_query),
         "mrr": mean_reciprocal_rank(results_by_query),
+        "ndcg": sum(ndcgs) / len(ndcgs) if ndcgs else 0.0,
         "per_query": per_query,
     }
 

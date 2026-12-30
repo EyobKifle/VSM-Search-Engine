@@ -1,1 +1,0 @@
-Robots exclusion protocol lets website owners specify which pages crawlers are allowed to visit.

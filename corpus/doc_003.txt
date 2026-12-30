@@ -1,1 +1,0 @@
-The vector space model represents documents and queries as vectors in a multidimensional term space.

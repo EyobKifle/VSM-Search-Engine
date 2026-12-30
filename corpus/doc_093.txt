@@ -1,1 +1,0 @@
-Content delivery networks distribute website content across servers worldwide to reduce latency.

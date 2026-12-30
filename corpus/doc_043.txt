@@ -1,1 +1,0 @@
-K-means clustering partitions documents into k clusters based on vector similarity in the term space.

@@ -1,1 +1,0 @@
-Re-ranking applies a more expensive model to the top results retrieved by a fast first-stage ranker.

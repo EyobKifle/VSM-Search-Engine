@@ -1,1 +1,0 @@
-Cross-lingual information retrieval retrieves documents in a language different from the query language.

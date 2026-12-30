@@ -1,1 +1,0 @@
-Information retrieval is the process of obtaining relevant documents from a large collection in response to a user query.

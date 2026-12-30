@@ -1,1 +1,0 @@
-Transformer models use self-attention to capture long-range dependencies in text for encoding.

@@ -1,1 +1,0 @@
-Topic modeling discovers latent themes in a document collection using algorithms such as latent Dirichlet allocation.

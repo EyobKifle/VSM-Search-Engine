@@ -1,1 +1,0 @@
-Preprocessing includes tokenization, stopword removal, and stemming to normalize text before indexing.

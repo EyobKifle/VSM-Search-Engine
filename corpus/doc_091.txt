@@ -1,1 +1,0 @@
-Localization tailors content to a specific language and region beyond simple translation.

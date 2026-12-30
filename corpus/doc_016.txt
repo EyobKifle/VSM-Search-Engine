@@ -1,1 +1,0 @@
-Recall measures the fraction of relevant documents that were successfully retrieved by the system.

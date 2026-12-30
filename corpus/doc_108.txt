@@ -1,1 +1,0 @@
-Density-based clustering finds clusters of arbitrary shape based on regions of high point density.

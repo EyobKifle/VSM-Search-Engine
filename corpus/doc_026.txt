@@ -1,1 +1,0 @@
-Web crawling discovers and downloads web pages to build a searchable index of the internet.

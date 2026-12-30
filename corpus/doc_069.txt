@@ -1,1 +1,0 @@
-Threshold algorithms prune documents that cannot reach the minimum score required for the top-k results.

@@ -1,1 +1,0 @@
-Sparse retrieval uses traditional inverted indexes with term weights such as TF-IDF and BM25.

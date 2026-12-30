@@ -1,1 +1,0 @@
-Canonical URL selection chooses the preferred version of a page when multiple URLs serve identical content.

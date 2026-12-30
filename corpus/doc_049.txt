@@ -1,1 +1,0 @@
-Machine reading comprehension evaluates whether a system can understand a passage and answer questions about it.

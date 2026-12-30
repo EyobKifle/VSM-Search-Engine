@@ -1,1 +1,0 @@
-PageRank assigns importance scores to web pages based on the link structure of the web graph.

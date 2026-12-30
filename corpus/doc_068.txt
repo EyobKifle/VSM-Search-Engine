@@ -1,1 +1,0 @@
-Early termination stops scoring once enough top results are found, improving efficiency for large collections.

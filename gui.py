@@ -11,8 +11,9 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from index_constructor import build_index, load_index, save_index
-from retrieval import search
+from index_constructor import build_index, load_index, save_index, count_documents
+from retrieval import search, phrase_search
+from preprocessing import preprocess, preprocess_medical
 
 
 CORPUS_DIR = os.path.abspath("corpus")
@@ -22,6 +23,8 @@ STATE = {
     "index": None,
     "doc_count": 0,
     "building": False,
+    "model": "bm25",
+    "medical": True,
 }
 
 
@@ -51,9 +54,7 @@ def rebuild_index() -> None:
         idx = build_index(CORPUS_DIR)
         save_index(idx, INDEX_PATH)
         STATE["index"] = idx
-        STATE["doc_count"] = len(
-            [f for f in os.listdir(CORPUS_DIR) if f.lower().endswith(".txt")]
-        )
+        STATE["doc_count"] = count_documents(CORPUS_DIR)
     finally:
         STATE["building"] = False
 
@@ -94,20 +95,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
     z-index: 0;
     pointer-events: none;
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
-    background-color: #eef9fb;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2300acc1' stroke-width='1.2' stroke-opacity='0.18'%3E%3Cpath d='M25 18v14M18 25h14'/%3E%3Cpath d='M85 78v14M78 85h14'/%3E%3Ccircle cx='90' cy='28' r='8'/%3E%3Cpath d='M10 92 q10 -12 20 0 t20 0'/%3E%3Cpath d='M55 48 l6 0 l3 -8 l5 16 l4 -8 l7 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-color: #dcf4f7;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%230097a7' stroke-width='1.5' stroke-opacity='0.38'%3E%3Cpath d='M25 18v14M18 25h14'/%3E%3Cpath d='M85 78v14M78 85h14'/%3E%3Ccircle cx='90' cy='28' r='8'/%3E%3Cpath d='M10 92 q10 -12 20 0 t20 0'/%3E%3Cpath d='M55 48 l6 0 l3 -8 l5 16 l4 -8 l7 0'/%3E%3C/g%3E%3C/svg%3E");
   }
   .medical-bg::after {
     content: "";
     position: absolute;
     inset: 0;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     background: linear-gradient(
       to top,
-      rgba(224, 247, 250, 0.45) 0%,
-      rgba(255, 255, 255, 0.72) 45%,
-      rgba(255, 255, 255, 0.98) 78%,
+      rgba(200, 242, 248, 0.25) 0%,
+      rgba(255, 255, 255, 0.45) 75%,
+      rgba(255, 255, 255, 0.92) 90%,
       #ffffff 100%
     );
   }
@@ -127,8 +128,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
   body.has-results .home-wrapper {
     flex: 0;
     align-items: flex-start;
-    padding: 20px 32px 14px;
+    padding: 18px 32px 14px;
     border-bottom: 1px solid #ebebeb;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
   }
   .logo {
     font-family: "Georgia", "Cambria", "Times New Roman", serif;
@@ -170,9 +173,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
   }
   body.has-results .header-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     width: 100%;
-    max-width: 860px;
+    max-width: 960px;
+    gap: 10px 0;
   }
   body.has-results .search-area {
     flex-direction: row;
@@ -267,7 +272,49 @@ HTML_PAGE = r"""<!DOCTYPE html>
   body.has-results .main-content {
     display: block;
   }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    align-items: center;
+    width: 100%;
+    margin-top: 8px;
+    padding-left: 206px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .controls-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .controls-row select {
+    border: 1px solid var(--btn-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    padding: 4px 8px;
+    cursor: pointer;
+    outline: none;
+    max-width: 220px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .controls-row select:focus {
+    border-color: #00acc1;
+  }
+  .controls-row input[type="checkbox"] {
+    accent-color: #00acc1;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
   @media (max-width: 820px) {
+    .controls-row { padding-left: 0; }
     .main-content { margin-left: 0; }
     body.has-results .header-row { flex-direction: column; align-items: flex-start; gap: 12px; }
   }
@@ -277,15 +324,42 @@ HTML_PAGE = r"""<!DOCTYPE html>
     margin-bottom: 20px;
   }
   .result-card {
-    margin-bottom: 26px;
+    margin-bottom: 22px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #f0f1f3;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .result-card:hover {
+    border-color: #dfe1e5;
+    box-shadow: 0 2px 8px rgba(32, 33, 36, 0.06);
+  }
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
   }
   .result-title {
-    font-size: 19px;
+    font-size: 18px;
+    font-weight: 500;
     color: var(--link);
     text-decoration: none;
     cursor: pointer;
-    display: inline-block;
-    margin-bottom: 4px;
+  }
+  .topic-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: #007c91;
+    background: #e0f7fa;
+    padding: 2px 8px;
+    border-radius: 12px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .result-title:hover { text-decoration: underline; }
   .result-snippet {
@@ -308,28 +382,47 @@ HTML_PAGE = r"""<!DOCTYPE html>
     animation: fadeIn 0.15s ease;
   }
   .back-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--link);
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #f8f9fa;
+    border: 1px solid var(--btn-border);
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .back-link:hover {
+    background: #f1f3f4;
     text-decoration: none;
   }
-  .back-link:hover { text-decoration: underline; }
+  .doc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
   .doc-title {
     font-size: 22px;
     font-weight: 600;
-    margin: 0 0 14px;
+    margin: 0;
   }
   .doc-body {
     font-size: 15px;
-    line-height: 1.65;
+    line-height: 1.7;
     white-space: pre-wrap;
     color: var(--text);
-    background: #fafafa;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e8eaed;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 1px 4px rgba(32, 33, 36, 0.05);
   }
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(4px); }
@@ -357,9 +450,21 @@ HTML_PAGE = r"""<!DOCTYPE html>
         </div>
         <div class="actions">
           <button class="btn" id="searchBtn">Search</button>
-        </div>
-      </div>
-    </div>
+       </div>
+     </div>
+     <div class="controls-row" id="controlsRow" style="display:none;">
+       <label>Model:
+         <select id="modelSel">
+           <option value="bm25" selected>BM25</option>
+           <option value="tfidf">TF-IDF</option>
+         </select>
+       </label>
+       <label><input type="checkbox" id="medicalChk" checked /> Medical stopwords</label>
+       <label>Topic:
+         <select id="topicSel"><option value="">All</option></select>
+       </label>
+     </div>
+   </div>
     <div class="status-line">
       <span id="statusText">Loading index...</span>
       <span class="rebuild-link" onclick="rebuildIndex()">Rebuild index</span>
@@ -395,10 +500,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     statusText.textContent = "Rebuilding index...";
     await fetch("/api/rebuild", { method: "POST" });
     fetchStatus();
+   fetchTopics();
   }
 
   function goHome() {
     document.body.classList.remove("has-results");
+    document.getElementById("controlsRow").style.display = "none";
     mainContent.innerHTML = "";
     queryInput.value = "";
     clearBtn.style.display = "none";
@@ -421,29 +528,64 @@ HTML_PAGE = r"""<!DOCTYPE html>
     return html;
   }
 
-  async function runSearch() {
-    const q = queryInput.value.trim();
-    if (!q) return;
-    lastQuery = q;
+   async function fetchTopics() {
+     const res = await fetch("/api/topics");
+     const data = await res.json();
+     const sel = document.getElementById("topicSel");
+     for (const t of (data.topics || [])) {
+       const opt = document.createElement("option");
+       opt.value = t;
+       opt.textContent = t.replace(/_/g, " ");
+       sel.appendChild(opt);
+     }
+   }
 
-    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-    const data = await res.json();
-    lastResults = data.results || [];
+   function buildSearchUrl(q) {
+     const model = document.getElementById("modelSel").value;
+     const medical = document.getElementById("medicalChk").checked;
+     const topic = document.getElementById("topicSel").value;
+     let url = `/api/search?q=${encodeURIComponent(q)}&model=${model}&medical=${medical}`;
+     if (topic) url += `&topic=${encodeURIComponent(topic)}`;
+     return url;
+   }
 
-    document.body.classList.add("has-results");
-    renderResults();
+   async function runSearch() {
+     const q = queryInput.value.trim();
+     if (!q) return;
+     lastQuery = q;
+
+     const res = await fetch(buildSearchUrl(q));
+     const data = await res.json();
+     lastResults = data.results || [];
+
+     document.body.classList.add("has-results");
+     document.getElementById("controlsRow").style.display = "flex";
+     renderResults();
+   }
+
+  function getTopicBadge(docId) {
+    const parts = docId.split(/[\\/]/);
+    if (parts.length > 1) {
+      const label = parts[0].replace(/_/g, " ");
+      return `<span class="topic-badge" title="${escapeHtml(label)}">${escapeHtml(label)}</span>`;
+    }
+    return "";
   }
 
   function renderResults() {
+    const modelLabel = document.getElementById("modelSel").value.toUpperCase();
     if (!lastResults.length) {
-      mainContent.innerHTML = `<div class="results-meta">No results found for <b>${escapeHtml(lastQuery)}</b>.</div>`;
+      mainContent.innerHTML = `<div class="results-meta">No results found for <b>${escapeHtml(lastQuery)}</b> (${modelLabel}).</div>`;
       return;
     }
-    let html = `<div class="results-meta">About ${lastResults.length} results</div>`;
+    let html = `<div class="results-meta">About ${lastResults.length} results &middot; Model: <b>${modelLabel}</b></div>`;
     for (const item of lastResults) {
       html += `
         <div class="result-card">
-          <a class="result-title" onclick="openDoc('${escapeHtml(item.doc_id)}')">${escapeHtml(item.doc_id)}</a>
+          <div class="result-header">
+            <a class="result-title" onclick="openDoc('${escapeHtml(item.doc_id)}')">${escapeHtml(item.doc_id)}</a>
+            ${getTopicBadge(item.doc_id)}
+          </div>
           <div class="result-snippet">${highlightTerms(item.snippet, lastQuery)}</div>
           <div class="result-score">Score: ${item.score.toFixed(4)}</div>
         </div>`;
@@ -457,7 +599,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
     mainContent.innerHTML = `
       <div class="doc-view">
         <a class="back-link" onclick="renderResults()">&larr; Back to results</a>
-        <h2 class="doc-title">${escapeHtml(docId)}</h2>
+        <div class="doc-header">
+          <h2 class="doc-title">${escapeHtml(docId)}</h2>
+          ${getTopicBadge(docId)}
+        </div>
         <div class="doc-body">${highlightTerms(data.content || "", lastQuery)}</div>
       </div>`;
     window.scrollTo(0, 0);
@@ -509,6 +654,13 @@ class SearchHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        if parsed.path == "/api/topics":
+            topics = sorted({d.split("/")[0] for d in (
+                doc_id for postings in (STATE["index"] or {}).values() for doc_id in postings
+            )})
+            self._send_json({"topics": topics})
+            return
+
         if parsed.path == "/api/status":
             self._send_json({
                 "ready": STATE["index"] is not None,
@@ -524,9 +676,32 @@ class SearchHandler(BaseHTTPRequestHandler):
                 self._send_json({"results": []})
                 return
 
-            raw_results = search(q, STATE["index"], STATE["doc_count"])
+            # Allow per-request overrides of model/medical from the UI.
+            m = params.get("model", [STATE["model"]])[0]
+            if m in ("tfidf", "bm25"):
+                STATE["model"] = m
+            med = params.get("medical", [""])[0].lower()
+            if med in ("true", "false"):
+                STATE["medical"] = (med == "true")
+
+            preprocess_fn = preprocess_medical if STATE["medical"] else preprocess
+            phrase = q.startswith('"') and q.endswith('"') and len(q) > 1
+            if phrase:
+                doc_ids = phrase_search(q[1:-1], STATE["index"], preprocess_fn=preprocess_fn)
+                results = []
+                for doc_id in doc_ids[:20]:
+                    snippet = _read_snippet(doc_id)
+                    results.append({"doc_id": doc_id, "score": 1.0, "snippet": snippet})
+                self._send_json({"results": results})
+                return
+
+            topic = params.get("topic", [""])[0].strip()
+            raw_results = search(q, STATE["index"], STATE["doc_count"],
+                                 model=STATE["model"], preprocess_fn=preprocess_fn)
             results = []
             for doc_id, score in raw_results:
+                if topic and not doc_id.startswith(topic + "/"):
+                    continue
                 snippet = _read_snippet(doc_id)
                 results.append({"doc_id": doc_id, "score": score, "snippet": snippet})
             self._send_json({"results": results})

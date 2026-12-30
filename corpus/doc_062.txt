@@ -1,1 +1,0 @@
-Skip pointers in posting lists allow the search algorithm to skip non-matching documents during intersection.

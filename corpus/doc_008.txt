@@ -1,1 +1,0 @@
-Boolean retrieval matches documents based on logical operators AND, OR, and NOT applied to query terms.

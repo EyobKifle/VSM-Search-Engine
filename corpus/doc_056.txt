@@ -1,1 +1,0 @@
-Regular expressions are powerful patterns used to match, search, and manipulate text strings.

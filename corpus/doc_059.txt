@@ -1,1 +1,0 @@
-Hash indexes provide constant-time lookup for exact term matches but do not support range searches.

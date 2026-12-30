@@ -1,1 +1,0 @@
-Hub and authority analysis identifies pages that link to many relevant pages and pages linked by many hubs.

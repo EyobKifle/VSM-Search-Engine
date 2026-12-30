@@ -1,1 +1,0 @@
-Hashing maps terms to integer identifiers for efficient storage and lookup in the inverted index.

@@ -1,1 +1,0 @@
-Internationalization adapts websites to support multiple languages, regions, and cultural conventions.

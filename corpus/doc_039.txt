@@ -1,1 +1,0 @@
-Fielded search allows users to restrict queries to specific document fields such as title, author, or abstract.

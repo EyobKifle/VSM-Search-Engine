@@ -1,1 +1,0 @@
-Temporal search biases results toward recent documents when the query indicates a need for freshness.

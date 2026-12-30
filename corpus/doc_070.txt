@@ -1,1 +1,0 @@
-Caching stores frequent query results in memory to serve repeated searches without recomputation.

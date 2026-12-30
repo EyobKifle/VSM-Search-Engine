@@ -1,1 +1,0 @@
-Structured data markup such as JSON-LD enables search engines to display rich results in search listings.

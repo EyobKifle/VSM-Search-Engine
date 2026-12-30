@@ -1,1 +1,0 @@
-N-gram indexing captures sequences of n consecutive tokens to support phrase and proximity search.

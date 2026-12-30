@@ -1,1 +1,0 @@
-Inverted files store term dictionaries and posting lists separately to optimize disk access during search.

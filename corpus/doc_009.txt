@@ -1,1 +1,0 @@
-Stemming conflates word variants such as running, runs, and ran to a common root form.

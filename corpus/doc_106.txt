@@ -1,1 +1,0 @@
-Document clustering groups unlabeled documents into topics without requiring predefined categories.

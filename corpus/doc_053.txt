@@ -1,1 +1,0 @@
-Unicode normalization ensures consistent representation of characters with accents and diacritics in text.

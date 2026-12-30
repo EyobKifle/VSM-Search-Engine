@@ -1,1 +1,0 @@
-Phrase search retrieves documents containing an exact sequence of terms in the specified order.

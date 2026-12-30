@@ -1,1 +1,0 @@
-Cross-encoder models jointly encode query-document pairs for more accurate relevance scoring than bi-encoders.

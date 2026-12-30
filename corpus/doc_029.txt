@@ -1,1 +1,0 @@
-Natural language processing helps search engines understand the intent behind user queries beyond keyword matching.

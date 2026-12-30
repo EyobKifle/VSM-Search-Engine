@@ -1,1 +1,0 @@
-Stopwords are high-frequency words like the, and, is that carry little semantic value and are removed.

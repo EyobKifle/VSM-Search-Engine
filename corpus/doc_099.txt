@@ -1,1 +1,0 @@
-Event extraction identifies occurrences of events such as mergers, acquisitions, and product launches in text.

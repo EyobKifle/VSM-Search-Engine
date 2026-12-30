@@ -1,1 +1,0 @@
-Doc2vec extends word embeddings to represent entire documents as fixed-length vectors.

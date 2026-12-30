@@ -1,1 +1,0 @@
-Cosine similarity measures the angle between query and document vectors to rank search results.

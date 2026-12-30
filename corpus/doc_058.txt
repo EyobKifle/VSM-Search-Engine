@@ -1,1 +1,0 @@
-B-trees and B+-trees are index structures that support fast range queries and dynamic updates.

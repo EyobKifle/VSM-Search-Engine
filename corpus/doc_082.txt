@@ -1,1 +1,0 @@
-Robots meta tags instruct search engines whether to index a page or follow its links.

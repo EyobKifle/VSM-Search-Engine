@@ -1,1 +1,0 @@
-XML sitemaps list the URLs of a website to help crawlers discover all important pages efficiently.

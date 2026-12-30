@@ -1,1 +1,0 @@
-Part-of-speech tagging labels each word with its grammatical role such as noun, verb, or adjective.

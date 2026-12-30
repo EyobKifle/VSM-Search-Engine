@@ -1,1 +1,0 @@
-Temporal information extraction recognizes dates, times, and durations expressed in natural language text.

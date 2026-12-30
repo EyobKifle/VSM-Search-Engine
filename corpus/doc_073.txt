@@ -1,1 +1,0 @@
-Geographic search ranks documents by proximity to a user-specified location using latitude and longitude.

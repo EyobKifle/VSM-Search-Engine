@@ -1,1 +1,0 @@
-Lemmatization reduces words to their dictionary base form using vocabulary and morphological analysis.

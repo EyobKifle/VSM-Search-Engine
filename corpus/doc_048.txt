@@ -1,1 +1,0 @@
-Question answering systems return direct answers to user questions rather than ranked document lists.

@@ -1,1 +1,0 @@
-Relation extraction identifies semantic relationships between entities mentioned in documents.

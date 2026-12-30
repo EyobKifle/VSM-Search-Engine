@@ -1,1 +1,0 @@
-Block addressing groups posting lists into blocks to reduce I/O when retrieving large postings.

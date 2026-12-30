@@ -1,1 +1,0 @@
-Non-negative matrix factorization factorizes the term-document matrix into parts-based components.

@@ -1,1 +1,0 @@
-Index compression reduces storage requirements by encoding gaps and frequencies in posting lists efficiently.

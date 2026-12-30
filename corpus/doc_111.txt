@@ -1,1 +1,0 @@
-Word embeddings represent words as dense vectors that capture semantic similarity from context.

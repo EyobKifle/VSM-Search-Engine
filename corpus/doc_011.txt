@@ -1,1 +1,0 @@
-Document frequency counts how many documents in the collection contain a given term.

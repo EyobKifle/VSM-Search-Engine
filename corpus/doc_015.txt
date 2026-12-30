@@ -1,1 +1,0 @@
-Precision measures the fraction of retrieved documents that are relevant to the user's information need.

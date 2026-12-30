@@ -1,1 +1,0 @@
-Text entailment determines whether one sentence logically follows from another in natural language inference.

@@ -1,1 +1,0 @@
-Hreflang tags tell search engines which language and region versions of a page to serve to users.

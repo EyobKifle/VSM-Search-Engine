@@ -26,6 +26,18 @@ STOPWORDS = {
     "ourselves", "you", "your", "yours", "yourself", "yourselves",
 }
 
+# Domain stopwords for medical literature (frequent but low-signal).
+MEDICAL_STOPWORDS = STOPWORDS | {
+    "patient", "patients", "study", "studies", "research", "case",
+    "cases", "report", "reports", "background", "methods", "results",
+    "conclusion", "objective", "objectives", "aim", "aims", "purpose",
+    "introduction", "discussion", "abstract", "key", "words", "keyword",
+    "introduction", "methods", "results", "conclusion", "author",
+    "authors", "department", "university", "institute", "center",
+    "centre", "school", "college", "hospital", "clinic", "medical",
+    "health", "care", "clinical", "public", "africa", "african",
+}
+
 
 def tokenize(text):
     """Lowercase text and split into alphanumeric tokens.
@@ -87,3 +99,12 @@ def preprocess(text, stopwords=STOPWORDS, use_stemming=True):
         tokens = [stem(t) for t in tokens]
 
     return tokens
+
+
+def preprocess_medical(text, use_stemming=True):
+    """Preprocessing tailored to medical literature.
+
+    Uses the extended MEDICAL_STOPWORDS set to filter frequent,
+    low-signal domain terms.
+    """
+    return preprocess(text, stopwords=MEDICAL_STOPWORDS, use_stemming=use_stemming)

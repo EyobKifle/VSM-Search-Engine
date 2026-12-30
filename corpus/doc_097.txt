@@ -1,1 +1,0 @@
-Entity linking connects mentions in text to entries in a knowledge base such as Wikidata or DBpedia.

@@ -1,1 +1,0 @@
-Query optimization chooses the order of term processing to minimize the total cost of retrieval.
