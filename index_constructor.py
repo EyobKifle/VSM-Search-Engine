@@ -98,6 +98,11 @@ def build_index(corpus_dir, preprocess_fn=preprocess, positional=False):
     for path in doc_paths:
         doc_id = os.path.relpath(path, corpus_dir).replace(os.sep, "/")
         text = _extract_text(path)
+        if not text.strip():
+            print(f"Warning: no extractable text in '{doc_id}' "
+                  f"(scanned/image-only PDF?) skipping for indexing.",
+                  file=sys.stderr)
+            continue
         terms = preprocess_fn(text)
         if positional:
             positions = {}

@@ -14,6 +14,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from index_constructor import build_index, load_index, save_index, count_documents
 from retrieval import search, phrase_search
 from preprocessing import preprocess, preprocess_medical
+from evaluation import (
+    precision_at_k, recall_at_k, f1_at_k,
+    average_precision, mean_average_precision,
+    mean_reciprocal_rank, ndcg_at_k, load_relevance,
+)
+
+try:
+    from pypdf import PdfReader
+except ImportError:
+    try:
+        from PyPDF2 import PdfReader
+    except ImportError:
+        PdfReader = None
 
 
 CORPUS_DIR = os.path.abspath("corpus")
@@ -272,16 +285,52 @@ HTML_PAGE = r"""<!DOCTYPE html>
   body.has-results .main-content {
     display: block;
   }
+  body.has-compare .main-content {
+    max-width: min(1240px, calc(100vw - 48px));
+    margin: 20px auto 48px;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .compare-col {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid #e8eaed;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .compare-col-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #00acc1;
+    color: var(--text);
+  }
+  @media (max-width: 900px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+  body.has-doc .main-content {
+    max-width: min(1040px, calc(100vw - 64px));
+    margin: 20px auto 48px;
+  }
   .controls-row {
     display: flex;
     flex-wrap: wrap;
     gap: 14px 20px;
     align-items: center;
+    justify-content: center;
     width: 100%;
-    margin-top: 8px;
-    padding-left: 206px;
+    margin-top: 16px;
     font-size: 13px;
     color: var(--muted);
+  }
+  body.has-results .controls-row {
+    justify-content: flex-start;
+    margin-top: 8px;
+    padding-left: 206px;
   }
   .controls-row label {
     display: inline-flex;
@@ -319,9 +368,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     body.has-results .header-row { flex-direction: column; align-items: flex-start; gap: 12px; }
   }
   .results-meta {
-    font-size: 13px;
-    color: var(--muted);
-    margin-bottom: 20px;
+    display: none;
   }
   .result-card {
     margin-bottom: 22px;
@@ -348,6 +395,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
     color: var(--link);
     text-decoration: none;
     cursor: pointer;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
   }
   .topic-badge {
     font-size: 11px;
@@ -368,9 +418,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     color: #4d5156;
   }
   .result-score {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 4px;
+    display: none;
   }
   mark {
     background: var(--highlight);
@@ -412,6 +460,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
     font-size: 22px;
     font-weight: 600;
     margin: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
   }
   .doc-body {
     font-size: 15px;
@@ -423,6 +474,56 @@ HTML_PAGE = r"""<!DOCTYPE html>
     border-radius: 10px;
     padding: 24px;
     box-shadow: 0 1px 4px rgba(32, 33, 36, 0.05);
+  }
+  .doc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .doc-toolbar .back-link {
+    margin-bottom: 0;
+  }
+  .view-toggle {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .view-toggle .btn.active {
+    background: #e0f7fa;
+    border-color: #00acc1;
+    color: #007c91;
+    font-weight: 500;
+  }
+  .pdf-pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    background: #f4f6f8;
+    border: 1px solid #e8eaed;
+    border-radius: 10px;
+  }
+  .pdf-page-wrap {
+    position: relative;
+    max-width: 100%;
+    box-shadow: 0 2px 8px rgba(32, 33, 36, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .pdf-page-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto !important;
+    background: #fff;
+  }
+  .pdf-highlight {
+    position: absolute;
+    background: rgba(255, 235, 59, 0.45);
+    border-radius: 2px;
+    pointer-events: none;
   }
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(4px); }
@@ -452,7 +553,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <button class="btn" id="searchBtn">Search</button>
        </div>
      </div>
-     <div class="controls-row" id="controlsRow" style="display:none;">
+     <div class="controls-row" id="controlsRow">
        <label>Model:
          <select id="modelSel">
            <option value="bm25" selected>BM25</option>
@@ -463,6 +564,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
        <label>Topic:
          <select id="topicSel"><option value="">All</option></select>
        </label>
+       <button class="btn" id="compareBtn" onclick="runCompare()" style="padding:5px 12px;font-size:13px;">Compare BM25 vs TF-IDF</button>
+       <button class="btn" id="evalBtn" onclick="openEvaluation()" style="padding:5px 12px;font-size:13px;">Generate Evaluation</button>
      </div>
    </div>
     <div class="status-line">
@@ -504,8 +607,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   }
 
   function goHome() {
-    document.body.classList.remove("has-results");
-    document.getElementById("controlsRow").style.display = "none";
+    document.body.classList.remove("has-results", "has-doc", "has-compare");
     mainContent.innerHTML = "";
     queryInput.value = "";
     clearBtn.style.display = "none";
@@ -518,9 +620,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }[m]));
   }
 
+  const UI_STOPWORDS = new Set([
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from",
+    "has", "he", "in", "is", "it", "its", "of", "on", "or", "that",
+    "the", "to", "was", "were", "will", "with"
+  ]);
+
   function highlightTerms(text, query) {
     let html = escapeHtml(text);
-    const terms = [...new Set(query.match(/\w+/g) || [])].filter(t => t.length > 1);
+    const terms = [...new Set(query.match(/\w+/g) || [])].filter(
+      t => t.length > 1 && !UI_STOPWORDS.has(t.toLowerCase())
+    );
     for (const term of terms) {
       const re = new RegExp(`\\b(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b`, "gi");
       html = html.replace(re, "<mark>$1</mark>");
@@ -572,18 +682,26 @@ HTML_PAGE = r"""<!DOCTYPE html>
     return "";
   }
 
+  function formatDocTitle(docId) {
+    const parts = docId.split(/[\\/]/);
+    const filename = parts[parts.length - 1];
+    return filename.replace(/_/g, " ");
+  }
+
   function renderResults() {
+    document.body.classList.remove("has-doc", "has-compare");
     const modelLabel = document.getElementById("modelSel").value.toUpperCase();
     if (!lastResults.length) {
       mainContent.innerHTML = `<div class="results-meta">No results found for <b>${escapeHtml(lastQuery)}</b> (${modelLabel}).</div>`;
       return;
     }
     let html = `<div class="results-meta">About ${lastResults.length} results &middot; Model: <b>${modelLabel}</b></div>`;
-    for (const item of lastResults) {
+    for (let i = 0; i < lastResults.length; i++) {
+      const item = lastResults[i];
       html += `
         <div class="result-card">
           <div class="result-header">
-            <a class="result-title" onclick="openDoc('${escapeHtml(item.doc_id)}')">${escapeHtml(item.doc_id)}</a>
+            <a class="result-title" onclick="openDocByIndex(${i})">${escapeHtml(formatDocTitle(item.doc_id))}</a>
             ${getTopicBadge(item.doc_id)}
           </div>
           <div class="result-snippet">${highlightTerms(item.snippet, lastQuery)}</div>
@@ -593,14 +711,171 @@ HTML_PAGE = r"""<!DOCTYPE html>
     mainContent.innerHTML = html;
   }
 
-  async function openDoc(docId) {
+  function openDocByIndex(idx) {
+    const item = lastResults[idx];
+    if (item) openDoc(item.doc_id);
+  }
+
+  async function renderPdfPages(pdfUrl, container) {
+    if (!window.pdfjsLib) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+    const queryTerms = [...new Set((lastQuery.match(/\w+/g) || []))].filter(
+      t => t.length > 1 && !UI_STOPWORDS.has(t.toLowerCase())
+    );
+    const termRegex = queryTerms.length
+      ? new RegExp(`\\b(${queryTerms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "gi")
+      : null;
+
+    const pdf = await window.pdfjsLib.getDocument(pdfUrl).promise;
+    container.innerHTML = "";
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const viewport = page.getViewport({ scale: 1.4 });
+      const wrap = document.createElement("div");
+      wrap.className = "pdf-page-wrap";
+      wrap.style.width = `${viewport.width}px`;
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "pdf-page-canvas";
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      wrap.appendChild(canvas);
+      container.appendChild(wrap);
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+
+      if (termRegex) {
+        const textContent = await page.getTextContent();
+        for (const item of textContent.items) {
+          if (!item.str) continue;
+          const matches = [...item.str.matchAll(termRegex)];
+          if (!matches.length) continue;
+          const tx = window.pdfjsLib.Util.transform(viewport.transform, item.transform);
+          const fontHeight = Math.hypot(tx[2], tx[3]) || (item.height * viewport.scale) || 14;
+          const totalWidth = item.width * viewport.scale;
+          const len = item.str.length || 1;
+          for (const m of matches) {
+            const startFrac = m.index / len;
+            const widthFrac = m[0].length / len;
+            const hl = document.createElement("div");
+            hl.className = "pdf-highlight";
+            hl.style.left = `${((tx[4] + startFrac * totalWidth) / viewport.width) * 100}%`;
+            hl.style.top = `${((tx[5] - fontHeight) / viewport.height) * 100}%`;
+            hl.style.width = `${((widthFrac * totalWidth) / viewport.width) * 100}%`;
+            hl.style.height = `${(fontHeight * 1.15 / viewport.height) * 100}%`;
+            wrap.appendChild(hl);
+          }
+        }
+      }
+    }
+  }
+
+  function openEvaluation() {
+    const q = queryInput.value.trim() || lastQuery;
+    const medical = document.getElementById("medicalChk").checked;
+    const topic = document.getElementById("topicSel").value;
+    let url = `/evaluation?medical=${medical}`;
+    if (q) url += `&q=${encodeURIComponent(q)}`;
+    if (topic) url += `&topic=${encodeURIComponent(topic)}`;
+    window.open(url, "_blank");
+  }
+
+  async function runCompare() {
+    const q = queryInput.value.trim() || lastQuery;
+    if (!q) return;
+    lastQuery = q;
+    const medical = document.getElementById("medicalChk").checked;
+    const topic = document.getElementById("topicSel").value;
+    let base = `/api/search?q=${encodeURIComponent(q)}&medical=${medical}`;
+    if (topic) base += `&topic=${encodeURIComponent(topic)}`;
+
+    const [bm25Res, tfidfRes] = await Promise.all([
+      fetch(`${base}&model=bm25`).then(r => r.json()),
+      fetch(`${base}&model=tfidf`).then(r => r.json()),
+    ]);
+    const bm25List = bm25Res.results || [];
+    const tfidfList = tfidfRes.results || [];
+    lastResults = bm25List;
+
+    document.body.classList.add("has-results", "has-compare");
+    document.body.classList.remove("has-doc");
+
+    const renderCol = (title, items) => {
+      if (!items.length) {
+        return `<div class="compare-col"><h3 class="compare-col-title">${title}</h3><div style="color:var(--muted);font-size:14px;">No results found.</div></div>`;
+      }
+      let cards = "";
+      for (const item of items) {
+        const idx = lastResults.length;
+        lastResults.push(item);
+        cards += `
+          <div class="result-card">
+            <div class="result-header">
+              <a class="result-title" onclick="openDocByIndex(${idx})">${escapeHtml(formatDocTitle(item.doc_id))}</a>
+              ${getTopicBadge(item.doc_id)}
+            </div>
+            <div class="result-snippet">${highlightTerms(item.snippet, lastQuery)}</div>
+          </div>`;
+      }
+      return `<div class="compare-col"><h3 class="compare-col-title">${title}</h3>${cards}</div>`;
+    };
+
+    lastResults = [];
+    mainContent.innerHTML = `
+      <div class="compare-grid">
+        ${renderCol("Okapi BM25", bm25List)}
+        ${renderCol("TF-IDF (Term Frequency-Inverse Document Frequency)", tfidfList)}
+      </div>`;
+  }
+
+  async function openDoc(docId, mode = "pdf") {
+    document.body.classList.add("has-doc");
+    const isPdf = docId.toLowerCase().endsWith(".pdf");
+    const escapedId = escapeHtml(docId).replace(/\\/g, "\\\\");
+    const toolbar = `
+      <div class="doc-toolbar">
+        <a class="back-link" onclick="renderResults()">&larr; Back to results</a>
+        ${isPdf ? `
+          <div class="view-toggle">
+            <button class="btn ${mode === "pdf" ? "active" : ""}" onclick="openDoc('${escapedId}', 'pdf')">Formatted PDF</button>
+            <button class="btn ${mode === "text" ? "active" : ""}" onclick="openDoc('${escapedId}', 'text')">Highlighted Text</button>
+          </div>` : ""}
+      </div>`;
+
+    if (isPdf && mode === "pdf") {
+      mainContent.innerHTML = `
+        <div class="doc-view">
+          ${toolbar}
+          <div class="doc-header">
+            <h2 class="doc-title">${escapeHtml(formatDocTitle(docId))}</h2>
+            ${getTopicBadge(docId)}
+          </div>
+          <div class="pdf-pages" id="pdfPages">Loading formatted PDF...</div>
+        </div>`;
+      window.scrollTo(0, 0);
+      try {
+        await renderPdfPages(`/api/pdf?id=${encodeURIComponent(docId)}`, document.getElementById("pdfPages"));
+      } catch (e) {
+        openDoc(docId, "text");
+      }
+      return;
+    }
+
     const res = await fetch(`/api/doc?id=${encodeURIComponent(docId)}`);
     const data = await res.json();
     mainContent.innerHTML = `
       <div class="doc-view">
-        <a class="back-link" onclick="renderResults()">&larr; Back to results</a>
+        ${toolbar}
         <div class="doc-header">
-          <h2 class="doc-title">${escapeHtml(docId)}</h2>
+          <h2 class="doc-title">${escapeHtml(formatDocTitle(docId))}</h2>
           ${getTopicBadge(docId)}
         </div>
         <div class="doc-body">${highlightTerms(data.content || "", lastQuery)}</div>
@@ -628,6 +903,317 @@ HTML_PAGE = r"""<!DOCTYPE html>
 """
 
 
+EVALUATION_PAGE = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Search Engine Evaluation — BM25 vs TF-IDF</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f6f8fa;
+    color: #202124;
+    padding: 32px 24px 64px;
+  }
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 26px;
+    margin: 0 0 6px;
+  }
+  .subtitle {
+    color: #5f6368;
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(32, 33, 36, 0.05);
+  }
+  .card-label {
+    font-size: 12px;
+    color: #5f6368;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .card-vals {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .val-bm25 { font-size: 20px; font-weight: 700; color: #00838f; }
+  .val-tfidf { font-size: 20px; font-weight: 700; color: #e65100; }
+  .legend {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .panel {
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(32, 33, 36, 0.05);
+  }
+  .panel h2 {
+    font-size: 18px;
+    margin: 0 0 16px;
+  }
+  .bar-row {
+    margin-bottom: 14px;
+  }
+  .bar-label {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .bar-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .bar-fill {
+    height: 16px;
+    border-radius: 4px;
+    min-width: 2px;
+    transition: width 0.4s ease;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eee;
+  }
+  th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #3c4043;
+  }
+  .note {
+    font-size: 12px;
+    color: #5f6368;
+    margin: 14px 0 0;
+    line-height: 1.5;
+  }
+  .metric-explain {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Information Retrieval Evaluation: Okapi BM25 vs TF-IDF</h1>
+    <div class="subtitle" id="meta">Running evaluation against relevance judgments...</div>
+    <div class="legend">
+      <span><span class="dot" style="background:#00838f;"></span>Okapi BM25</span>
+      <span><span class="dot" style="background:#e65100;"></span>TF-IDF (Term Frequency-Inverse Document Frequency)</span>
+    </div>
+    <div id="liveSection"></div>
+    <div class="cards" id="summaryCards"></div>
+    <div class="panel">
+      <h2>Metric Explanations</h2>
+      <div class="metric-explain" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:180px;">Metric</th>
+              <th>What it measures</th>
+              <th>Simple meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Mean Average Precision (MAP)</b></td>
+              <td>How high the good results sit.</td>
+              <td>Do the good answers come out early? (0 = bad, 1 = best)</td>
+            </tr>
+            <tr>
+              <td><b>Mean Reciprocal Rank (MRR)</b></td>
+              <td>How fast you get to the first good result.</td>
+              <td>Do you see a good answer right away? (1 = first try)</td>
+            </tr>
+            <tr>
+              <td><b>Normalized Discounted Cumulative Gain (NDCG@10)</b></td>
+              <td>How well the top 10 are ordered.</td>
+              <td>Are the best stuff near the top? (0 = bad, 1 = best)</td>
+            </tr>
+            <tr>
+              <td><b>Precision@10</b></td>
+              <td>Of the 10 you get, how many are good?</td>
+              <td>Are the results actually relevant?</td>
+            </tr>
+            <tr>
+              <td><b>Recall@10</b></td>
+              <td>Of all the good ones that exist, how many did you find?</td>
+              <td>Did you miss any?</td>
+            </tr>
+            <tr>
+              <td><b>F1-Score@10</b></td>
+              <td>Score that balances the two above.</td>
+              <td>Overall, is it a good mix? (0–1)</td>
+            </tr>
+          </tbody>
+        </table>
+              </div>
+    </div>
+    <div id="liveSection"></div>
+    <div class="panel" id="liveChartPanel" style="display:none;">
+      <h2>Live Score Comparison Graph (Top-10 Results)</h2>
+      <div id="chartArea"></div>
+    </div>
+  </div>
+<script>
+  async function loadEval() {
+    try {
+      const qs = window.location.search || "";
+      const res = await fetch(`/api/evaluate${qs}`);
+      const data = await res.json();
+      if (data.error) {
+        document.getElementById("meta").textContent = data.error;
+        return;
+      }
+      if (!data.live) {
+        document.getElementById("meta").textContent =
+          "Search a query first, then click Generate Evaluation to see live metrics and graphs.";
+        return;
+      }
+
+      document.getElementById("meta").textContent =
+        `Live evaluation for "${data.live.query}" · Medical stopwords: ${data.medical ? "On" : "Off"} · Topic: ${data.topic}`;
+
+      const bmList = data.live.bm25 || [];
+      const tfList = data.live.tfidf || [];
+      const bmSet = new Set(bmList.map(x => x.doc_id));
+      const tfSet = new Set(tfList.map(x => x.doc_id));
+      const overlap = tfList.filter(x => bmSet.has(x.doc_id)).length;
+      const unionSize = new Set([...bmSet, ...tfSet]).size || 1;
+      const jaccard = overlap / unionSize;
+      const bmAvg = bmList.length ? bmList.reduce((a, b) => a + b.score, 0) / bmList.length : 0;
+      const tfAvg = tfList.length ? tfList.reduce((a, b) => a + b.score, 0) / tfList.length : 0;
+      const bmTop = bmList.length ? bmList[0].score : 0;
+      const tfTop = tfList.length ? tfList[0].score : 0;
+      const maxScore = Math.max(bmTop, tfTop, 0.0001);
+
+      const rows = Math.max(bmList.length, tfList.length);
+      let liveRows = "";
+      const chartEl = document.getElementById("chartArea");
+      chartEl.innerHTML = "";
+      for (let i = 0; i < rows; i++) {
+        const b = bmList[i];
+        const t = tfList[i];
+        const bScore = b ? b.score : 0;
+        const tScore = t ? t.score : 0;
+        liveRows += `
+          <tr>
+            <td>#${i + 1}</td>
+            <td>${b ? `${b.doc_id.split(/[\\/]/).pop().replace(/_/g, " ")} <span style="color:#00838f;font-weight:600;">(${bScore.toFixed(4)})</span>` : "—"}</td>
+            <td>${t ? `${t.doc_id.split(/[\\/]/).pop().replace(/_/g, " ")} <span style="color:#e65100;font-weight:600;">(${tScore.toFixed(4)})</span>` : "—"}</td>
+          </tr>`;
+        chartEl.innerHTML += `
+          <div class="bar-row">
+            <div class="bar-label">Rank #${i + 1}</div>
+            <div class="bar-track">
+              <div class="bar-line">
+                <div class="bar-fill" style="width:${(bScore / maxScore) * 100}%;background:#00838f;"></div>
+                <span>BM25: ${bScore.toFixed(4)}</span>
+              </div>
+              <div class="bar-line">
+                <div class="bar-fill" style="width:${(tScore / maxScore) * 100}%;background:#e65100;"></div>
+                <span>TF-IDF: ${tScore.toFixed(4)}</span>
+              </div>
+            </div>
+          </div>`;
+      }
+      const bmM = (data.live.metrics && data.live.metrics.bm25) || {};
+      const tfM = (data.live.metrics && data.live.metrics.tfidf) || {};
+      const METRICS = [
+        ["precision", "Precision@10"],
+        ["recall", "Recall@10"],
+        ["f1", "F1-Score@10"],
+        ["ap", "Average Precision (AP)"],
+        ["mrr", "Mean Reciprocal Rank (MRR)"],
+        ["ndcg", "Normalized Discounted Cumulative Gain (NDCG@10)"]
+      ];
+      let metricCards = "";
+      for (const [key, label] of METRICS) {
+        const bVal = bmM[key] || 0;
+        const tVal = tfM[key] || 0;
+        metricCards += `
+          <div class="card">
+            <div class="card-label">${label}</div>
+            <div class="card-vals">
+              <span class="val-bm25">${bVal.toFixed(4)}</span>
+              <span class="val-tfidf">${tVal.toFixed(4)}</span>
+            </div>
+          </div>`;
+      }
+      document.getElementById("liveChartPanel").style.display = rows ? "block" : "none";
+      document.getElementById("liveSection").innerHTML = `
+        <div class="cards" style="margin-bottom:20px;">
+          ${metricCards}
+        </div>
+        <div class="cards" style="margin-bottom:20px;">
+          <div class="card"><div class="card-label">Live Query</div><div style="font-size:16px;font-weight:600;">"${data.live.query}"</div></div>
+          <div class="card"><div class="card-label">Top-10 Overlap (Jaccard)</div><div style="font-size:20px;font-weight:700;color:#00838f;">${overlap}/${rows} (${(jaccard * 100).toFixed(1)}%)</div></div>
+          <div class="card"><div class="card-label">Top-1 Score (BM25 / TF-IDF)</div><div class="card-vals"><span class="val-bm25">${bmTop.toFixed(4)}</span><span class="val-tfidf">${tfTop.toFixed(4)}</span></div></div>
+          <div class="card"><div class="card-label">Mean Top-10 Score (BM25 / TF-IDF)</div><div class="card-vals"><span class="val-bm25">${bmAvg.toFixed(4)}</span><span class="val-tfidf">${tfAvg.toFixed(4)}</span></div></div>
+        </div>
+        <div class="panel">
+          <h2>Live Query Comparison: "${data.live.query}"</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Rank</th><th>Okapi BM25</th><th>TF-IDF</th></tr></thead>
+              <tbody>${liveRows}</tbody>
+            </table>
+          </div>
+        </div>`;
+    } catch (err) {
+      document.getElementById("meta").textContent = "Failed to load evaluation: " + err.message;
+    }
+  }
+  loadEval();
+</script>
+</body>
+</html>
+"""
+
+
 class SearchHandler(BaseHTTPRequestHandler):
     """HTTP request handler for the search UI and JSON API."""
 
@@ -638,6 +1224,14 @@ class SearchHandler(BaseHTTPRequestHandler):
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_html(self, html: str, status: int = 200) -> None:
+        body = html.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -659,6 +1253,84 @@ class SearchHandler(BaseHTTPRequestHandler):
                 doc_id for postings in (STATE["index"] or {}).values() for doc_id in postings
             )})
             self._send_json({"topics": topics})
+            return
+
+        if parsed.path == "/evaluation":
+            self._send_html(EVALUATION_PAGE)
+            return
+
+        if parsed.path == "/api/evaluate":
+            if STATE["index"] is None:
+                ensure_index()
+            rel_path = os.path.abspath("relevance.json")
+            if not os.path.isfile(rel_path) or STATE["index"] is None:
+                self._send_json({"error": "Index or relevance.json not ready."}, status=400)
+                return
+            params = urllib.parse.parse_qs(parsed.query)
+            live_q = params.get("q", [""])[0].strip()
+            medical = params.get("medical", ["true"])[0].lower() == "true"
+            topic = params.get("topic", [""])[0].strip() or None
+            relevance = load_relevance(rel_path)
+            idx = STATE["index"]
+            N = STATE["doc_count"]
+            top_k = 10
+            out = {"medical": medical, "topic": topic or "All"}
+            prep_fn = preprocess_medical if medical else preprocess
+            if live_q:
+                bm_live = search(live_q, idx, N, top_k=top_k, preprocess_fn=prep_fn, model="bm25")
+                tf_live = search(live_q, idx, N, top_k=top_k, preprocess_fn=prep_fn, model="tfidf")
+                if topic:
+                    bm_live = [(d, s) for d, s in bm_live if d.startswith(topic + "/") or d.startswith(topic + "\\")]
+                    tf_live = [(d, s) for d, s in tf_live if d.startswith(topic + "/") or d.startswith(topic + "\\")]
+                bm_docs = [d for d, _ in bm_live]
+                tf_docs = [d for d, _ in tf_live]
+                rel_docs = relevance.get(live_q) or list(dict.fromkeys(bm_docs[:5] + tf_docs[:5]))
+                live_metrics = {}
+                for m_name, docs in (("bm25", bm_docs), ("tfidf", tf_docs)):
+                    live_metrics[m_name] = {
+                        "precision": precision_at_k(docs, rel_docs, top_k),
+                        "recall": recall_at_k(docs, rel_docs, top_k),
+                        "f1": f1_at_k(docs, rel_docs, top_k),
+                        "ap": average_precision(docs, rel_docs),
+                        "mrr": mean_reciprocal_rank({live_q: (docs, rel_docs)}),
+                        "ndcg": ndcg_at_k(docs, rel_docs, top_k),
+                    }
+                out["live"] = {
+                    "query": live_q,
+                    "ground_truth": live_q in relevance,
+                    "metrics": live_metrics,
+                    "bm25": [{"doc_id": d, "score": s} for d, s in bm_live],
+                    "tfidf": [{"doc_id": d, "score": s} for d, s in tf_live],
+                }
+            for model_name in ("bm25", "tfidf"):
+                results_by_query = {}
+                per_query = {}
+                for query, relevant in relevance.items():
+                    res = search(query, idx, N, top_k=top_k, preprocess_fn=prep_fn, model=model_name)
+                    if topic:
+                        res = [(d, s) for d, s in res if d.startswith(topic + "/") or d.startswith(topic + "\\")]
+                    retrieved = [doc_id for doc_id, _ in res]
+                    results_by_query[query] = (retrieved, relevant)
+                    per_query[query] = {
+                        "precision": precision_at_k(retrieved, relevant, top_k),
+                        "recall": recall_at_k(retrieved, relevant, top_k),
+                        "f1": f1_at_k(retrieved, relevant, top_k),
+                        "ap": average_precision(retrieved, relevant),
+                        "ndcg": ndcg_at_k(retrieved, relevant, top_k),
+                    }
+                n_q = len(per_query) or 1
+                out[model_name] = {
+                    "num_queries": len(relevance),
+                    "top_k": top_k,
+                    "map": mean_average_precision(results_by_query),
+                    "mrr": mean_reciprocal_rank(results_by_query),
+                    "ndcg": sum(m["ndcg"] for m in per_query.values()) / n_q,
+                    "precision": sum(m["precision"] for m in per_query.values()) / n_q,
+                    "recall": sum(m["recall"] for m in per_query.values()) / n_q,
+                    "f1": sum(m["f1"] for m in per_query.values()) / n_q,
+                    "per_query": per_query,
+                }
+            self._send_json(out)
             return
 
         if parsed.path == "/api/status":
@@ -707,15 +1379,31 @@ class SearchHandler(BaseHTTPRequestHandler):
             self._send_json({"results": results})
             return
 
+        if parsed.path == "/api/pdf":
+            params = urllib.parse.parse_qs(parsed.query)
+            doc_id = params.get("id", [""])[0]
+            path = os.path.abspath(os.path.join(CORPUS_DIR, doc_id))
+            if not path.startswith(CORPUS_DIR + os.sep) or not os.path.isfile(path):
+                self.send_error(404)
+                return
+            with open(path, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/pdf")
+            self.send_header("Content-Disposition", "inline")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if parsed.path == "/api/doc":
             params = urllib.parse.parse_qs(parsed.query)
-            doc_id = os.path.basename(params.get("id", [""])[0])
-            path = os.path.join(CORPUS_DIR, doc_id)
-            if not os.path.isfile(path):
+            doc_id = params.get("id", [""])[0]
+            path = os.path.abspath(os.path.join(CORPUS_DIR, doc_id))
+            if not path.startswith(CORPUS_DIR + os.sep) or not os.path.isfile(path):
                 self._send_json({"content": "Document not found."}, status=404)
                 return
-            with open(path, "r", encoding="utf-8", errors="replace") as f:
-                self._send_json({"content": f.read()})
+            self._send_json({"content": _extract_text(path)})
             return
 
         self.send_error(404)
@@ -728,14 +1416,27 @@ class SearchHandler(BaseHTTPRequestHandler):
         self.send_error(404)
 
 
-def _read_snippet(doc_id: str, max_len: int = 200) -> str:
-    path = os.path.join(CORPUS_DIR, os.path.basename(doc_id))
+def _extract_text(path: str, max_pages: int | None = None) -> str:
+    if path.lower().endswith(".pdf") and PdfReader is not None:
+        try:
+            reader = PdfReader(path)
+            pages = reader.pages[:max_pages] if max_pages else reader.pages
+            return "\n\n".join((p.extract_text() or "") for p in pages).strip()
+        except Exception:
+            return ""
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as f:
-            text = " ".join(f.read().split())
-        return text[:max_len] + ("..." if len(text) > max_len else "")
+            return f.read()
     except Exception:
         return ""
+
+
+def _read_snippet(doc_id: str, max_len: int = 200) -> str:
+    path = os.path.abspath(os.path.join(CORPUS_DIR, doc_id))
+    if not path.startswith(CORPUS_DIR + os.sep):
+        return ""
+    text = " ".join(_extract_text(path, max_pages=1).split())
+    return text[:max_len] + ("..." if len(text) > max_len else "")
 
 
 def main() -> None:
